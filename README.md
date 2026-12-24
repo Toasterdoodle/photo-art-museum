@@ -4,7 +4,7 @@ Open index.html directly or serve this directory as a static site. No build or d
 
 ## Main lobby
 
-Walk with A/D or left/right, jump with Space, W, or Up, or tap the floor to walk. Press E near the elevator or tap the doors to open the directory. Select Main Lobby or press Escape to exit. The three upper floors are placeholders. Their proposed themes are in the floors array in game.js.
+Walk with A/D or left/right, jump with Space, W, or Up, or tap the floor to walk. Press E near the elevator or tap the doors to open the directory. Select Main Lobby or press Escape to exit. The four upper floors are placeholders. Their proposed themes are in the floors array in game.js.
 
 The game uses a 1672 × 941 coordinate system matching assets/hall/room-vitrines.png. The separate assets/elevator.png sprite is anchored at the wall base (y = 726). CSS clips its two sliding panels inside the fixed casing. The eight walking poses in assets/resident.png read left to right across two rows. The render function compensates for the sheet margins. CSS mirrors the character when facing left.
 

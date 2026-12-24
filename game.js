@@ -115,7 +115,7 @@ $('#help').onclick = () => panel('How to play',element('p','Walk with ← → or
 $('#close').onclick = () => dialog.close()
 dialog.onclick = e => {if (e.target === dialog && !dialog.matches(':hover')) dialog.close()}
 const lift = $('#lift')
-const floors = ['Main Lobby', 'Street Photography', 'Portraits', 'Landscapes']
+const floors = ['Main Lobby', 'Korea', 'Texas', 'New York', 'Massachusetts']
 function elevator() {
   const directory = element('div','')
   directory.className = 'directory'
