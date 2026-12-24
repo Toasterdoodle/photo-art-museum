@@ -107,7 +107,7 @@ dialog{padding:15px}
 #lantern-glows{
   inset:0;pointer-events:none;
   display:flex;justify-content:space-between;align-items:flex-end;
-  padding:0 624px 188px;mix-blend-mode:screen;
+  padding:0 624px 188px;mix-blend-mode:screen;opacity:.6;
 }
 .lantern-glow{position:relative;width:120px;height:180px}
 .lantern-glow::before,.lantern-glow span{
