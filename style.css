@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #player{width:148px;height:148px}
 #sprite{height:100%;background:url(assets/resident.png) no-repeat;background-size:400% 200%;transform-origin:center bottom;animation:breathe 2s ease-in-out infinite alternate}
 @keyframes breathe{to{transform:scaleY(.98)}}
-#prompt{z-index:3;transform:translate(-50%,-100%);left:836px;top:529px;padding:8px 14px;border-radius:10px;background:#fff0bd;color:#482119;border:3px solid #572d20;font-size:19px;box-shadow:0 3px #2d1318}
+#prompt{z-index:3;transform:translate(-50%,-100%);left:836px;top:547px;padding:8px 14px;border-radius:10px;background:#fff0bd;color:#482119;border:3px solid #572d20;font-size:19px;box-shadow:0 3px #2d1318}
 header,nav,.brand,button.plaque,footer,#touch{display:flex;align-items:center;gap:12px}
 header{position:fixed;inset:24px 26px auto;justify-content:space-between;pointer-events:none}
 nav{pointer-events:auto}
@@ -80,9 +80,41 @@ dialog{padding:15px}
   background:url(assets/hall/facade.png) left top/200% 100% no-repeat;
 }
 #facade::after{inset:0 0 0 50%;transform:scaleX(-1)}
+#window-glows{
+  left:418px;top:231px;width:836px;height:520px;
+  pointer-events:none;mix-blend-mode:screen;
+}
+#window-glows span{
+  position:absolute;width:96px;height:126px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:
+    radial-gradient(ellipse 34% 38% at 50% 60%,rgba(255,244,188,.55),rgba(255,204,92,.3) 48%,transparent 78%),
+    radial-gradient(ellipse closest-side,rgba(255,212,102,.32),rgba(255,162,52,.14) 55%,transparent);
+}
 #floor-shadows,#lanterns,#sculptures{inset:0;pointer-events:none}
 #lanterns{display:flex;justify-content:space-between;align-items:flex-end;padding:0 624px 188px}
 #lanterns img{height:180px;width:120px;filter:drop-shadow(0 2px 1px #3d2335aa)}
+#lantern-glows{
+  inset:0;pointer-events:none;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  padding:0 624px 188px;mix-blend-mode:screen;
+}
+.lantern-glow{position:relative;width:120px;height:180px}
+.lantern-glow::before,.lantern-glow span{
+  position:absolute;border-radius:50%;
+  transform:translate(-50%,-50%) scale(1.1);opacity:.96;
+}
+.lantern-glow::before{
+  content:'';left:50%;top:22%;width:220px;height:195px;
+  background:radial-gradient(ellipse closest-side,rgba(255,220,114,.38),rgba(255,172,58,.17) 52%,transparent);
+}
+.lantern-glow span{
+  width:100px;height:100px;
+  background:radial-gradient(circle,rgba(255,244,188,.54) 0%,rgba(255,216,100,.34) 28%,rgba(255,170,56,.14) 58%,transparent 76%);
+}
+.lantern-glow span:nth-child(1){left:30.2%;top:24.5%}
+.lantern-glow span:nth-child(2){left:49.8%;top:17.9%;width:118px;height:118px}
+.lantern-glow span:nth-child(3){left:69.4%;top:24.6%}
 
 #sculptures img{position:absolute;transform:translateX(-50%) scaleX(var(--face,1));filter:drop-shadow(0 3px 2px #48222799)}
 #floor-shadows canvas{display:block;opacity:.65;image-rendering:auto}
@@ -102,6 +134,7 @@ dialog{padding:15px}
   --sprite:url(assets/elevator.png);
   left:756px;top:536px;width:160px;height:198px;
   background:var(--sprite) center/100% 100% no-repeat;
+  transform-origin:center 190px;transform:scale(.9);
 }
 #lift::before{
   content:'';position:absolute;inset:10px 19px 8px;
