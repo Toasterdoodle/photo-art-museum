@@ -111,7 +111,7 @@ function view(index) {
   panel(collection[i].title,figure,i)
 }
 $('#gallery').onclick = gallery
-$('#help').onclick = () => panel('How to play',element('p','Walk with ← → or A and D, or tap the floor to move. Jump with Space or ↑. Press E near the central elevator or tap its doors to see the floor directory. Open Gallery to view photos. Use the arrow keys to browse and Escape to return to the lobby.'))
+$('#help').onclick = () => panel('How to play',element('p','Walk with ← → or A and D, or tap the floor to move. Jump with Space, W, or ↑. Press E near the central elevator or tap its doors to see the floor directory. Open Gallery to view photos. Use the arrow keys to browse and Escape to return to the lobby.'))
 $('#close').onclick = () => dialog.close()
 dialog.onclick = e => {if (e.target === dialog && !dialog.matches(':hover')) dialog.close()}
 const lift = $('#lift')
@@ -154,7 +154,7 @@ window.addEventListener('keydown',e=>{
   if (['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)) {
     target = null
     keys.add(e.code)
-  } else if (['Space','ArrowUp'].includes(e.code)) {
+  } else if (['Space','ArrowUp','KeyW'].includes(e.code)) {
     if (!e.repeat) jump()
   } else if (e.code==='KeyE' && nearby && !e.repeat) elevator()
   else return
