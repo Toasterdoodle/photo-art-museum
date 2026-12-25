@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="209" height="53" viewBox="0 0 209 53">
+  <defs>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#120d20"/><stop offset=".48" stop-color="#472538"/><stop offset="1" stop-color="#1a1022"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#af602c"/><stop offset=".19" stop-color="#ffe396"/><stop offset=".5" stop-color="#f3b153"/><stop offset=".84" stop-color="#ffdc83"/><stop offset="1" stop-color="#9b502d"/>
+    </linearGradient>
+    <path id="trim" d="M0 4H209M0 49H209M0 16H84M125 16H209M0 37H84M125 37H209M84 5V48M125 5V48M89 11H120V42H89Z M104.5 11V42M89 26.5H120 M100 23H94V16H100V20H109V16H115V23H109 M100 30H94V37H100V33H109V37H115V30H109"/>
+  </defs>
+  <path fill="url(#wood)" d="M0 0H209V53H0Z"/>
+  <g fill="none">
+    <use href="#trim" stroke="#100b19" stroke-width="5" transform="translate(0 1)"/>
+    <use href="#trim" stroke="url(#brass)" stroke-width="2.5"/>
+    <use href="#trim" stroke="#ffe79c" stroke-width=".8" transform="translate(0 -.6)"/>
+  </g>
+</svg>

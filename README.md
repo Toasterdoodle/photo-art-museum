@@ -1,22 +1,32 @@
 # Moonlight Museum
 
-Open index.html directly or serve this directory as a static site. No build or dependencies are required.
+Run `python3 museum.py` and open http://127.0.0.1:8000/ for automatic Flickr descriptions. The server uses only the Python standard library.
 
 ## Main lobby
 
-Walk with A/D or left/right, jump with Space, W, or Up, or tap the floor to walk. Press E near the elevator or tap the doors to open the directory. Select Main Lobby or press Escape to exit. The four upper floors are placeholders. Their proposed themes are in the floors array in game.js.
+Walk with A/D or left/right, jump with Space, W, or Up, or tap the floor to walk. Press E near the elevator or tap the doors to open the directory. Select Korea or Main Lobby to travel, or press Escape to cancel. The other three floors are placeholders. Their proposed themes are in the floors array in game.js.
 
-The game uses a 1672 × 941 coordinate system matching assets/hall/room-vitrines.png. The separate assets/elevator.png sprite is anchored at the wall base (y = 726). CSS clips its two sliding panels inside the fixed casing. The eight walking poses in assets/resident.png read left to right across two rows. The render function compensates for the sheet margins. CSS mirrors the character when facing left.
+The game uses a 1672 × 941 coordinate system matching assets/hall/room-vitrines.png. The separate assets/elevator.png sprite is anchored at the wall base (y = 726). CSS clips its two sliding panels inside the fixed casing. The 3 × 3 body sheet in assets/resident.png uses 444 × 444 cells. A single matching head in assets/resident-head.png stays fixed over every pose. Only the idle pose breathes. Read left to right, the first eight cells form a walk cycle and the last holds the idle pose. Each step covers four frames and advances with distance traveled. CSS mirrors the character when facing left.
 
-## Gallery
+## Korea
 
-Place web-ready photos in photos/ and edit collection.js. For example, replace the second entry with
+The 3344 × 941 room has three photo walls. The ceiling, windows, rails and floor reflections use assets/korea/observation-deck.png. The window clip in style.css exposes the panorama through the center pane of the sprite sheet. The Seoul panorama moves independently behind the glass. Walk right from the elevator and return to the far left to change floors. Set the four wall positions in photos/korea.txt. The first two are landscapes stacked on the first wall. Each remaining wall holds one large portrait. The wall sprite is assets/korea/photo-wall.png. Empty entries display numbered mounts. Press E in front of a filled frame or tap it to enlarge the photo. When both landscapes are filled, stand on the left for the upper photo or the right for the lower one.
 
-```js
-{ title: 'Cape Light', src: 'photos/coast.jpg', caption: 'Oregon, 2025' },
-```
+## Flickr photos
 
-Gallery thumbnails crop to fill. The viewer preserves the full composition. Empty paths use sample illustrations from the original assets/lobby.png. Arrow keys browse the viewer and Escape closes it.
+The Main Lobby’s **View All Photos** combines every open exhibit in floor order, preserving the order of links within each file. Paste one public Flickr URL per line in the exhibit’s text file and save as plain text.
+
+- [Korea](photos/korea.txt) uses the first four entries for the walls. Replace a dash with a link or keep it to reserve an empty frame. Additional photos appear in **View All Korea Photos**.
+
+Use a public photo page such as `https://www.flickr.com/photos/toasterdoodle/54051312799/`, a share link such as `https://flic.kr/p/2qmk7bc`, or a direct staticflickr.com photo URL. Blank lines and lines beginning with # are ignored.
+
+**Automatic descriptions on every floor** — Run `python3 museum.py` from this folder and open http://127.0.0.1:8000/. Save your links and refresh. The server reads the title and description from each public Flickr photo page by ID. A blank description stays blank. To override the text, use `link | Title | Caption` or `link | | Caption`. If Flickr is unavailable, the viewer tries saved metadata, then Flickr’s image service, which may omit descriptions.
+
+**GitHub Pages** — Push to `main` to refresh Flickr descriptions for every list in `photos/*.txt` and deploy the museum. The [Publish museum workflow](https://github.com/Toasterdoodle/photo-art-museum/actions/workflows/pages.yml) runs `python3 museum.py --pages` on a clean runner. It publishes the generated site without committing cache changes. Use **Run workflow** on `main` to refresh Flickr edits without a code change. If a link fails after three attempts, the previous deployment stays live. Check the build log for the photo ID, fix the link if necessary and rerun.
+
+**Other static hosting or opening index.html directly** — Run `python3 museum.py --sync` after changing photo lists or Flickr descriptions. This exports all `photos/*.txt` lists and their metadata to `flickr-cache.js`. Include that file with the site. Images still need internet access. Browsers cannot read Flickr photo pages directly, so a plain static server cannot refresh descriptions on its own. The **Load korea.txt** button in file mode lets you preview another list using the exported descriptions.
+
+Gallery thumbnails crop to fill. The viewer preserves the full composition. Arrow keys browse the viewer and Escape closes it.
 
 ## Lobby art
 

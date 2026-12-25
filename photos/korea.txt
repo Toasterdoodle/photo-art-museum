@@ -1,0 +1,13 @@
+# Korea • Replace each dash with a public Flickr photo link.
+# Keep a dash to leave a frame empty. Blank lines and comments are ignored.
+# Optional format: link | Custom title | Caption
+# Extra links after frame 4 appear in View All Korea Photos.
+
+# 1 • Upper landscape
+-
+# 2 • Lower landscape
+-
+# 3 • First portrait
+https://www.flickr.com/photos/toasterdoodle/54051312799/in/datetaken-public/
+# 4 • Second portrait
+-

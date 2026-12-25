@@ -21,7 +21,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #player{pointer-events:none;z-index:2}
 #shadow{position:absolute;width:72px;height:12px;background:#330f19a8;filter:blur(3px);border-radius:100%;top:817px}
 #player{width:148px;height:148px}
-#sprite{height:100%;background:url(assets/resident.png) no-repeat;background-size:400% 200%;transform-origin:center bottom;animation:breathe 2s ease-in-out infinite alternate}
+#sprite{position:relative;height:100%;background:url(assets/resident.png?v=body) no-repeat;background-size:300% 300%;transform-origin:center bottom}
+#sprite::after{content:"";position:absolute;inset:0;background:url(assets/resident-head.png) center/contain no-repeat}
+#sprite.idle{animation:breathe 2s ease-in-out infinite alternate}
 @keyframes breathe{to{transform:scaleY(.98)}}
 #prompt{z-index:3;transform:translate(-50%,-100%);left:836px;top:547px;padding:8px 14px;border-radius:10px;background:#fff0bd;color:#482119;border:3px solid #572d20;font-size:19px;box-shadow:0 3px #2d1318}
 header,nav,.brand,button.plaque,footer,#touch{display:flex;align-items:center;gap:12px}
@@ -48,6 +50,8 @@ p{line-height:1.6;max-width:36em}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:20px}
 .grid :is(img,canvas),.photo{display:block;border:3px solid #eabb63;border-radius:4px;margin-bottom:8px}
 .grid :is(img,canvas){width:100%;aspect-ratio:1.58;object-fit:cover}
+#gallery-list > button{margin-top:18px;color:#ffdf95;text-decoration:underline;text-underline-offset:4px}
+#gallery-list .grid{margin-inline:auto;width:fit-content;max-width:100%}
 .grid button:hover{color:#ffdb84}
 .photo{width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#23171a}
 figure{width:min(76vw,900px);margin:0}
@@ -150,14 +154,6 @@ dialog{padding:15px}
   content:'';position:absolute;inset:10px 19px 8px;
   box-shadow:0 0 0 2px #643d32,0 -2px 5px #512a21aa,inset 0 3px 4px #401c12aa;
 }
-#lift::after{
-  content:'';position:absolute;right:0;top:94px;width:10px;height:23px;
-  border:2px solid #683722;border-radius:2px;
-  background:radial-gradient(circle at 50% 28%,#fff9bf 2px,#ffa443 3px,transparent 4px),
-             radial-gradient(circle at 50% 72%,#41202a 1px,#ffe39e 2px,transparent 3px),
-             linear-gradient(90deg,#713e2e,#b86d35,#683529);
-  box-shadow:0 1px 1px #ffdfa0;
-}
 #lift span{
   position:absolute;left:30px;top:37px;width:100px;height:148px;overflow:hidden;
   background:linear-gradient(#ffeec3 0 5%,#ac774e 6%,#674134 12%,#97623e 64%,#ffda88 65%,#412935 67%,#56352c 91%,#b38563 92%);
@@ -185,3 +181,258 @@ dialog.elevator,dialog.elevator::backdrop{animation:arrive .22s .5s backwards}
 @keyframes arrive{from{opacity:0}}
 }
 @media(max-width:420px){.brand{font-size:13px}.directory button{font-size:13px;gap:7px}}
+
+/* Korea has a moving skyline behind a fixed row of gallery bays. */
+#world.korea{
+  --deck:url(assets/korea/observation-deck.png);
+  --halo:#ffe4a680,#ffb55442 28%,#ff913015 62%,transparent;
+  --spot:radial-gradient(ellipse 38px 21px,#ffefd358,#ffe0bd21 28%,transparent 70%);
+  background:#100f19;overflow:hidden;
+}
+#skyline{display:none}
+.korea #skyline{background:url(assets/korea/seoul-evening.png) no-repeat}
+.korea #skyline{
+  display:block;pointer-events:none;width:3432px;top:160px;height:466px;
+  will-change:transform;
+}
+#skyline canvas{position:absolute;inset:0;z-index:1;mix-blend-mode:screen}
+@media(prefers-reduced-motion:reduce){
+  .korea #skyline{transform:none!important}
+  #skyline canvas,.panorama .glints{display:none}
+}
+.korea :is(#vase-cases,#facade,#ceiling-glows,#window-glows,#lanterns,#sculptures,#lantern-glows),
+.korea #floor-shadows canvas,.korea #floor-shadows::before,#korea-wall{display:none}
+#world.korea::before,#world.korea::after{
+  content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:1;
+}
+#world.korea::before{
+  top:0;height:131px;
+  /* Repeat the three halos on the same interval as the ceiling artwork. */
+  background:
+    radial-gradient(ellipse 74px 46px at 148px 69px,var(--halo)),
+    radial-gradient(ellipse 74px 46px at 558px 69px,var(--halo)),
+    radial-gradient(ellipse 74px 46px at 969px 69px,var(--halo)),
+    var(--deck);
+  background-size:1115px 731px;
+  background-repeat:repeat-x;
+  background-blend-mode:screen;
+}
+#world.korea::after{
+  top:705px;bottom:0;
+  background:linear-gradient(transparent 45%,#100f19 85%);
+}
+.korea #floor-shadows{z-index:1}
+.korea #korea-wall{
+  display:flex;position:absolute;inset:131px 0 236px 364px;pointer-events:none;
+}
+/* Tint only the floor below the elevator and photo walls, preserving the grain. */
+#korea-wall::before{
+  content:'';position:absolute;left:-364px;top:574px;width:364px;height:205px;
+  background:var(--deck) right -744px/1005px 950px no-repeat;
+}
+#korea-wall::before,.photo-bay::before{
+  background-color:#898799;
+  background-blend-mode:luminosity;
+}
+/* Soften the joins between silver and blue reflections at the foot of each bay. */
+#korea-wall::after{
+  content:'';position:absolute;top:574px;left:-364px;right:0;height:205px;
+  background:linear-gradient(90deg,transparent 60px,#16141efc 100px,transparent 136px,
+    transparent 646px,#16141efc 688px,transparent 730px) 264px 0/928px 100% repeat-x;
+}
+.window-bay{position:relative;flex:1}
+.photo-bay{
+  position:relative;flex:0 0 340px;
+  background:url(assets/korea/photo-wall.png) center 18px/100% 556px no-repeat;
+}
+/* The sprite sheet includes the floor reflection below each bay. */
+.photo-bay::before{
+  content:'';position:absolute;inset:100% 0 -205px;
+  background-image:var(--deck);
+  background-position:right -744px;
+  background-size:941px 950px;
+}
+/* Continue the adjacent windows' steel rail above the spotlights. */
+.photo-bay::after{
+  content:'';position:absolute;inset:0 0 auto;height:18px;
+  background:var(--deck) -357px -170px/1632px 950px no-repeat;
+}
+.window-bay::before{
+  content:'';position:absolute;inset:0 0 -205px;
+  background:var(--deck) -206px -170px/941px 950px no-repeat;
+  /* Cut out the keyed pane, including its one-pixel green fringe. */
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
+    14px 29px,182px 29px,182px 495px,14px 495px,14px 29px);
+}
+.window-bay canvas{
+  position:absolute;left:50%;transform:translateX(-50%);
+  image-rendering:pixelated;z-index:2;
+}
+/* The viewer has 9px of transparent padding below its base. */
+.telescope::after{
+  content:'';position:absolute;left:50%;transform:translateX(-50%);z-index:1;
+  width:120px;height:28px;bottom:-46px;
+  background:
+    radial-gradient(ellipse 33px 6px at 47% 43%,#050410 52%,transparent),
+    radial-gradient(ellipse 55px 12px at 50% 50%,#090817bf 24%,transparent);
+}
+.telescope canvas{
+  width:116px;height:250px;bottom:-41px;
+  filter:brightness(.8) contrast(1.12);
+}
+.bench canvas{
+  width:194px;height:120px;bottom:-44px;
+  background:radial-gradient(ellipse 96px 12px at 50% 76%,#060411fa,transparent);
+  filter:brightness(1.16) saturate(1.15);
+}
+/* Keep the button over the doors and call switch. The full bay extends
+   above it, from the ceiling rail to the sill at y = 705. */
+.korea #lift{
+  --sprite:url(assets/korea/elevator.png);
+  top:301px;width:280px;height:404px;transform:translateX(-60px);
+  background:none;filter:brightness(.92);
+}
+.korea #lift:focus-visible{outline:none}
+.korea #lift:focus-visible span{outline:3px solid #ffdf97;outline-offset:2px}
+.korea #lift::before{
+  inset:-170px -42px 0;pointer-events:none;box-shadow:none;
+  background:var(--spot) 55px -2px/76px 42px no-repeat,
+    var(--spot) 144px -2px/76px 42px no-repeat,
+    var(--spot) 234px -2px/76px 42px no-repeat,
+    var(--sprite) center/100% 100% no-repeat;
+  background-blend-mode:screen;
+}
+.korea #lift span{
+  left:40px;top:57px;width:200px;height:338px;
+  background:linear-gradient(#ffefd8 0 3%,#706e76 4%,#333340 17%,#494955 64%,#a6a3ac 65%,#24222c 66% 92%,#47434a 93%);
+  box-shadow:inset 0 0 24px 10px #100f18;
+}
+.korea #lift span::before,.korea #lift span::after{
+  width:100px;background-size:364px 574px;background-position:-82px -227px;
+}
+.korea #lift span::after{left:100px;background-position:-182px -227px}
+.korea #prompt{top:304px}
+/* Center the feet and shadow on the reflective walkway (y = 705–845). */
+.korea #player{top:-42px}
+.korea #sprite{scale:1.7;filter:brightness(.88)}
+.korea #shadow{top:769px;transform:scale(1.7);background:rgba(0,0,0,.48);filter:blur(5px)}
+.mount + .mount{top:324px}
+.mount{
+  left:50%;top:106px;position:absolute;transform:translateX(-50%);width:244px;height:170px;
+  border:6px solid transparent;padding:12px;
+  background:
+    linear-gradient(#b4b0ad,#898893 55%,#706e7b) padding-box,
+    linear-gradient(90deg,#15151f,#454451 3%,#23232e 8% 92%,#454451 97%,#15151f) border-box;
+  box-shadow:0 -1px #d3c8b9,0 0 0 2px #101019,0 5px 9px #060613aa,
+    inset 0 0 0 1px #aaa5a0,inset 0 0 0 3px #424250;
+}
+.mount.portrait{width:244px;height:358px;top:98px}
+.mount:empty::before{
+  content:'';display:block;height:100%;
+  background:radial-gradient(ellipse at 50% 0%,#b8a28c40,transparent 65%),
+    linear-gradient(#444450,#30303c 62%,#242333);
+  box-shadow:inset 0 2px 6px #10101ac9,inset 0 0 0 1px #20202d;
+}
+.mount::after{
+  content:attr(data-number);position:absolute;top:calc(100% + 14px);left:50%;
+  transform:translateX(-50%);width:40px;background:linear-gradient(#33333e,#191925);color:#ffe9c9;
+  box-shadow:0 1px 3px #100911b3,inset 0 1px #aca39e;
+  border:2px solid #585867;font:bold 13px/17px Georgia;text-align:center;
+}
+button.mount{pointer-events:auto}
+button.mount:hover{outline:3px solid #ffdf97}
+.mount img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
+
+.telescope button{
+  position:absolute;bottom:-41px;left:50%;transform:translateX(-50%);
+  width:116px;height:250px;pointer-events:auto;z-index:3;cursor:zoom-in;
+}
+.telescope:has(button:hover) canvas{filter:brightness(1.05)}
+.korea #prompt.at-viewer{top:473px}
+dialog.binoculars,dialog.photo-viewer{
+  width:100vw;height:100dvh;max-width:none;max-height:none;
+  padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;
+}
+.binoculars[open],.photo-viewer[open]{display:grid;place-items:center}
+.binoculars::backdrop{
+  background:radial-gradient(ellipse at center,#0006 15%,#0009 58%,#000d 100%);
+  backdrop-filter:none;
+}
+.binoculars h2{display:none}
+.binoculars #close,.photo-viewer #close{
+  top:12px;right:12px;width:44px;height:44px;color:#ddd;z-index:1;
+}
+.binoculars #content{position:relative}
+.panorama{position:relative;isolation:isolate}
+.panorama > *{object-fit:cover;object-position:var(--pan,50%) center}
+.panorama canvas{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  mix-blend-mode:screen;
+}
+.panorama .glints{image-rendering:pixelated}
+.vista{
+  display:block;width:100vw;height:min(calc(160vw / 3),100dvh);
+  touch-action:none;cursor:grab;
+}
+.vista:active{cursor:grabbing}
+.panorama::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 50% 110% at center,transparent 74%,#0002 87%,#0007 100%,#0009 110%);
+}
+.pan-guide{
+  position:absolute;top:min(calc(100% + 2.5dvh),calc(50% + 50dvh - 60px));left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:10px 16px;border:1px solid #ffe2a45c;border-radius:10px;
+  background:#090e20ed;color:#fff0ce;font-size:14px;white-space:nowrap;
+}
+.pan-guide span+span{border-left:1px solid #ffda8266;padding-left:16px}
+.pan-guide kbd{margin-right:3px}
+@media(max-width:540px){
+  .pan-guide{top:min(calc(100% + 2.5dvh),calc(50% + 50dvh - 82px));flex-wrap:wrap;width:max-content;max-width:94vw;gap:12px;font-size:13px}
+  .pan-guide span:nth-child(2){order:1;width:100%;border:0;padding:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  .binoculars::backdrop{animation:skyline-fade .4s ease-out}
+  .binoculars[open],.photo-viewer[open]{animation:skyline-fade .45s .12s backwards}
+  @keyframes skyline-fade{from{opacity:0}to{opacity:1}}
+}
+
+.korea #prompt.at-photo{top:474px;white-space:nowrap}
+.photo-viewer::backdrop{
+  background:radial-gradient(ellipse at center,#06071899,#030411da 65%,#000f);
+  backdrop-filter:blur(3px);
+}
+.photo-viewer #close{position:fixed}
+.photo-viewer #content:has(#gallery-list){max-width:90vw;padding:56px 0}
+.photo-viewer #gallery-list{margin-top:20px}
+.photo-viewer .grid:has(> :only-child){grid-template-columns:minmax(0,230px);justify-content:center}
+.photo-viewer .grid :is(img,canvas){border:0;border-radius:0;box-shadow:0 8px 40px #0009}
+.photo-viewer figure{
+  display:grid;justify-items:center;align-items:center;gap:16px;
+  width:min(90vw,1400px);padding:24px 0;
+}
+.photo-viewer .photo{
+  width:auto;height:auto;max-width:100%;max-height:72dvh;margin:0;
+  border:0;border-radius:0;box-shadow:0 8px 40px #0009;
+}
+.photo-viewer figcaption{font-weight:400;line-height:1.5}
+.photo-viewer h2{margin:0;font-size:clamp(22px,2.3vw,36px)}
+.photo-viewer p{white-space:pre-line;margin:1em 0}
+figure a{color:#ffdf95;font-weight:bold;text-underline-offset:4px}
+.photo-viewer .controls{grid-column:1/-1;gap:12px}
+@media(min-width:761px){
+  .photo-viewer .portrait{
+    --photo-height:min(84dvh,100dvh - 72px);
+    padding:12px 0;width:auto;grid-template-columns:auto min(35vw,440px);column-gap:4vw;
+  }
+  .photo-viewer .portrait .photo{height:var(--photo-height);max-height:none;max-width:50vw;object-fit:contain;background:none;box-shadow:none}
+  .photo-viewer .portrait figcaption{text-align:left;max-height:var(--photo-height);overflow:auto}
+}
+@media(max-width:760px){
+  .photo-viewer figure{padding:56px 0 20px}
+  .photo-viewer .photo{max-height:66dvh}
+  .photo-viewer p{text-align:left}
+}
+.controls button:only-child{margin:auto}
+.grid:has(>button:only-child){grid-template-columns:minmax(0,230px)}
+.grid button:only-child img{aspect-ratio:auto;max-height:55dvh;object-fit:contain}

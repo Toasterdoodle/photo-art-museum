@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Moonlight Museum · Main Lobby</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="collection.js"></script>
-<script defer src="game.js"></script>
+<link rel="stylesheet" href="style.css?v=korea-viewer">
+<script defer src="flickr-cache.js"></script>
+<script defer src="flickr.js?v=live-descriptions"></script>
+<script defer src="game.js?v=live-descriptions"></script>
 </head>
 <body>
 <main id="world" aria-label="Main Lobby">
@@ -123,12 +124,12 @@
 <div>Moonlight Museum<small>Main Lobby</small></div>
 </div>
 <nav>
-<button id="gallery" class="plaque"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m3 18 6-5 3 3 5-6 5 6"/></svg>Gallery</button>
+<button id="gallery" class="plaque"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m3 18 6-5 3 3 5-6 5 6"/></svg><span>View All Photos</span></button>
 <button class="plaque" id="sound" aria-label="Sound effects" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="m17 10 5 5m0-5-5 5"/></svg></button>
 <button class="plaque" id="help" aria-label="How to play">?</button>
 </nav>
 </header>
-<footer><kbd>←</kbd><kbd>→</kbd> Move <i></i><kbd>Space</kbd> Jump <i></i><kbd>E</kbd> Elevator</footer>
+<footer><kbd>←</kbd><kbd>→</kbd> Move <i></i><kbd>Space</kbd> Jump <i></i><kbd>E</kbd> Interact</footer>
 <div id="touch"><button class="plaque" data-dir="-1" aria-label="Walk left">←</button><button class="plaque" data-dir="1" aria-label="Walk right">→</button><button class="plaque" id="jump" aria-label="Jump">↑</button></div>
 <dialog class="plaque"><button id="close" aria-label="Close">×</button><div id="content"></div></dialog>
 </body>
