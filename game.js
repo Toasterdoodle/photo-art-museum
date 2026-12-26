@@ -5,31 +5,34 @@ const dialog = $('dialog'), content = $('#content')
 const width = 1672, height = 941, floor = 834
 let floorIndex = 0, roomWidth = width, liftX = width / 2
 // Keep all cast shadows on the floor, below every prop.
-const shadows = $('#floor-shadows canvas')
+const shadows = $('#prop-shadows')
 shadows.width = width
 shadows.height = height
 const ink = shadows.getContext('2d')
-ink.fillStyle = '#392447'
-for (const prop of world.querySelectorAll('#sculptures img, #lanterns img')) {
-  const lantern = prop.parentElement.id === 'lanterns'
-  const center = lantern ? prop.offsetLeft + prop.offsetWidth / 2 : prop.offsetLeft
-  const size = prop.offsetHeight
-  const base = prop.offsetTop + size - (lantern ? 4 : 2)
-  const direction = Math.sign(center - width / 2)
-  const length = size * (lantern ? .82 : .9)
-  // Continuous outlines let the canvas antialias the shallow edges.
-  const profile = lantern
-    ? [[0,.038],[.24,.038],[.28,.021],[.65,.021],[.7,.038],[.8,.038],[1,0]]
-    : [[0,.048],[.8,.048],[1,0]]
-  ink.beginPath()
-  for (const side of [-1, 1]) {
-    for (const [t, radius] of side < 0 ? profile : [...profile].reverse()) {
-      const distance = length * t
-      ink.lineTo(center + direction * distance, base - 6 + distance * .17 + side * size * radius)
+// Sample the fade once per sprite block to keep the edges pixelated.
+function drawShadow(ctx, center, base, radius) {
+  ctx.save()
+  ctx.fillStyle = '#330f19'
+  const extent = radius + 6
+  for (let y = -9; y <= 9; y += 3) {
+    for (let x = -extent; x < extent; x += 3) {
+      const distance = Math.hypot((x + 1.5) / extent, y / 10.5)
+      if (distance >= 1) continue
+      ctx.globalAlpha = Math.min(1, (1 - distance) * 2.2)
+      ctx.fillRect(center + x, base + y - 1, 3, 3)
     }
   }
-  ink.closePath()
-  ink.fill()
+  ctx.restore()
+}
+
+const playerShadow = $('#shadow')
+drawShadow(playerShadow.getContext('2d'), playerShadow.width / 2, 10, 36)
+for (const prop of world.querySelectorAll('[data-shadow-radius]')) {
+  // Statues are positioned by their center, lanterns by their left edge.
+  const lantern = prop.parentElement.id === 'lanterns'
+  const center = prop.offsetLeft + (lantern ? prop.offsetWidth / 2 : 0)
+  const base = prop.offsetTop + prop.offsetHeight - (lantern ? 4 : 2)
+  drawShadow(ink, center + Number(prop.dataset.shadowOffsetX ?? 0), base, Number(prop.dataset.shadowRadius))
 }
 
 const keys = new Set()
@@ -656,7 +659,7 @@ function render() {
     skyline.style.transform = `translateX(${(snapped + camera) / scale}px)`
   }
   world.style.transform = `translate(${-camera}px,${topOffset}px) scale(${scale})`
-  $('#shadow').style.left = (x-36)+'px'
+  playerShadow.style.left = (x - playerShadow.width / 2)+'px'
   $('#player').style.transform = `translate(${x-74}px,${floor-148-elevation}px) scaleX(${facing})`
   const frame = elevation ? 0 : Math.floor(stride ?? 8)
   sprite.classList.toggle('idle', frame === 8)

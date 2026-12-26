@@ -54,8 +54,13 @@ def floor_image(src, directory):
         raise ValueError('Expected a Flickr image')
     with urlopen(src, context=TLS, timeout=15) as response:
         with Image.open(BytesIO(response.read())) as image:
-            # Average all neighbors in each square, including partial edge blocks.
-            grid = ImageOps.exif_transpose(image).convert('RGB').reduce(12)
+            image = ImageOps.exif_transpose(image).convert('RGB')
+            if image.height > image.width:
+                # Both mounts show 208px across. Match the landscape's 86 columns
+                # and center-crop to the portrait opening (208 × 322).
+                grid = ImageOps.fit(image, (86, round(86 * 322 / 208)), Image.Resampling.BOX)
+            else:
+                grid = image.reduce(12)
     output = BytesIO()
     grid.save(output, format='PNG')
     png = output.getvalue()

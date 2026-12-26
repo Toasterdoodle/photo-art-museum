@@ -19,7 +19,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 }
 #vase-cases .right{--face:-1}
 #player{pointer-events:none;z-index:2}
-#shadow{position:absolute;width:72px;height:12px;background:#330f19a8;filter:blur(3px);border-radius:100%;top:817px}
+#shadow{position:absolute;top:813px}
 #player{width:148px;height:148px}
 #sprite{position:relative;height:100%;background:url(assets/pixelated/resident.png?v=body) no-repeat;background-size:300% 300%;transform-origin:center bottom}
 #sprite::after{content:"";position:absolute;inset:0;background:url(assets/pixelated/resident-head.png) center/contain no-repeat}
@@ -146,17 +146,7 @@ dialog{padding:15px}
 .lantern-glow span:nth-child(3){left:69.4%;top:24.6%}
 
 #sculptures img{position:absolute;transform:translateX(-50%) scaleX(var(--face,1));filter:drop-shadow(0 3px 2px #48222799)}
-#floor-shadows canvas{display:block;opacity:.65;image-rendering:auto}
-#floor-shadows::before{
-  content:'';position:absolute;inset:0;
-  background:
-    radial-gradient(ellipse 84px 10px at 216px 798px,#39203f99,transparent),
-    radial-gradient(ellipse 65px 8px at 387px 761px,#39203f99,transparent),
-    radial-gradient(ellipse 74px 9px at 555px 786px,#39203f99,transparent),
-    radial-gradient(ellipse 61px 9px at 1117px 786px,#39203f99,transparent),
-    radial-gradient(ellipse 65px 8px at 1285px 761px,#39203f99,transparent),
-    radial-gradient(ellipse 84px 10px at 1456px 798px,#39203f99,transparent);
-}
+#floor-shadows canvas{display:block;opacity:.75;image-rendering:pixelated}
 /* At 160 × 198 the bottom 8px of the sprite are transparent.
    Anchor the visible sill to the wall/floor seam at y = 726. */
 #lift{
@@ -218,7 +208,7 @@ dialog.elevator,dialog.elevator::backdrop{animation:arrive .22s .5s backwards}
   #skyline canvas,.panorama .glints{display:none}
 }
 .korea :is(#vase-cases,#facade,#ceiling-glows,#window-glows,#lanterns,#sculptures,#lantern-glows),
-.korea #floor-shadows canvas,.korea #floor-shadows::before,#korea-wall{display:none}
+.korea #prop-shadows,#korea-wall{display:none}
 #world.korea::before,#world.korea::after{
   content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:1;
 }
@@ -332,7 +322,7 @@ dialog.elevator,dialog.elevator::backdrop{animation:arrive .22s .5s backwards}
 /* Center the feet and shadow on the reflective walkway (y = 705–845). */
 .korea #player{top:-42px}
 .korea #sprite{scale:1.7;filter:brightness(.88)}
-.korea #shadow{top:769px;transform:scale(1.7);background:rgba(0,0,0,.48);filter:blur(5px)}
+.korea #shadow{top:765px;transform:scale(1.7);opacity:.62;filter:brightness(0)}
 .mount + .mount{top:324px}
 .mount{
   left:50%;top:106px;position:absolute;transform:translateX(-50%);width:244px;height:170px;
