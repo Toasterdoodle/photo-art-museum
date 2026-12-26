@@ -68,13 +68,14 @@ function picture(item) {
 }
 function panel(title, body, index=-1) {
   clearMovement()
-  const individualPhoto = index >= 0
-  dialog.classList.toggle('photo-viewer', individualPhoto || body.id === 'gallery-list')
+  const hasCaption = body.matches('figure')
+  dialog.classList.toggle('photo-viewer', hasCaption || body.matches('#gallery-list, #landscape-choices'))
   current = index
   content.replaceChildren(body)
-  if (!individualPhoto) content.prepend(element('h2',title))
+  if (!hasCaption) content.prepend(element('h2',title))
   if (!dialog.open) dialog.showModal()
   $('#close').focus()
+  if (hasCaption) dialog.scrollTop = 0
   chime(784)
 }
 function visibleExhibits() {
@@ -88,7 +89,9 @@ function gallery() {
   grid.className = 'grid'
   photos.forEach((item,i) => {
     const button = element('button',item.title,()=>view(i))
-    button.prepend(picture(item))
+    const thumbnail = picture(item)
+    thumbnail.onload = () => thumbnail.classList.toggle('portrait-thumbnail', thumbnail.naturalHeight > thumbnail.naturalWidth)
+    button.prepend(thumbnail)
     grid.append(button)
   })
   const body = element('div','')
@@ -114,13 +117,39 @@ function gallery() {
   }
   panel('Gallery',body)
 }
+function fitLandscape() {
+  const image = dialog.querySelector('figure:not(.portrait) .photo')
+  if (!image?.naturalWidth) return
+  const figure = image.parentElement
+  const ratio = image.naturalWidth / image.naturalHeight
+  const height = dialog.clientHeight
+  figure.style.zoom = ''
+  const maxWidth = Math.min(dialog.clientWidth * .92, height * ratio)
+  let width = maxWidth
+  // Start at full width. Each new line of text reduces the available photo height.
+  while (width > 0) {
+    figure.style.width = width + 'px'
+    const overflow = figure.getBoundingClientRect().height - height
+    if (overflow <= 0) return
+    width -= Math.ceil(overflow * ratio)
+  }
+  // If wrapping leaves no room for the photo, scale the complete layout together.
+  figure.style.width = Math.min(maxWidth, height * .75 * ratio) + 'px'
+  figure.style.zoom = (height - 2) / figure.offsetHeight
+}
 function view(index) {
   const photos = visibleExhibits().flatMap(exhibit => exhibit.photos)
   if (!photos.length) return gallery()
   const i = (index+photos.length)%photos.length
   const item = photos[i]
   const figure = element('figure',''), image = picture(item)
-  image.onload = () => figure.classList.toggle('portrait', image.naturalHeight > image.naturalWidth)
+  image.onload = () => {
+    if (image.naturalHeight <= image.naturalWidth) return fitLandscape()
+    figure.classList.add('portrait')
+    new ResizeObserver(([entry]) => {
+      figure.style.setProperty('--half-photo-height', entry.contentRect.height / 2 + 'px')
+    }).observe(image)
+  }
   image.className = 'photo'
   const controls = element('div','')
   controls.className = 'controls'
@@ -140,8 +169,9 @@ function view(index) {
   figure.append(image,description,controls)
   panel(item.title,figure,i)
 }
+$('#about').onclick = () => panel('About Me', $('#about-me').content.firstElementChild.cloneNode(true))
 $('#gallery').onclick = gallery
-$('#help').onclick = () => panel('How to play',element('p','Walk with ← → or A and D, or tap the floor to move. Jump with Space, W, or ↑. Press E near the elevator or tap its doors to see the floor directory. The Korea elevator is at the far left. Tap the binoculars or press E beside them to see Seoul. Pan with A/D, ←/→, or drag the skyline. Press E in front of a photo, tap its frame, or use the photo button in the top right. Use the arrow keys to browse and Escape to close.'))
+$('#help').onclick = () => panel('How to play',element('p','Walk with ← → or A and D, or tap the floor to move. Jump with Space, W, or ↑. Press E near the elevator or tap its doors to see the floor directory. The Korea elevator is at the far left. Tap the binoculars or press E beside them to see Seoul. Pan with A/D, ←/→, or drag the skyline. Press E in front of a photo, tap its frame, or use the photo button in the top right. At the stacked frames, choose the top or bottom photo with ↑/↓ and Enter. Use ←/→ to browse and Escape to close.'))
 $('#close').onclick = () => dialog.close()
 dialog.onclick = e => {
   if (e.target === dialog && (dialog.matches('.binoculars,.photo-viewer') || !dialog.matches(':hover'))) dialog.close()
@@ -247,8 +277,7 @@ function twinkle(now, lights, stars, cityLights) {
   lights.restore()
 }
 
-let koreaSlots = Array.from({length:4}, () => ({src:''}))
-const koreaExhibit = {index: 1, file: 'korea.txt', photos: [], status: ''}
+const koreaExhibit = {index: 1, file: 'korea.txt', photos: [], selectWalls: () => [], status: ''}
 // Register each open exhibit here in lobby viewing order.
 const exhibits = [koreaExhibit]
 function addBay(type) {
@@ -274,14 +303,14 @@ function pixelProp(selector, src, w, h) {
   const image = new Image()
   image.onload = () => {
     const ctx = canvas.getContext('2d')
-    ctx.imageSmoothingQuality = 'high'
+    ctx.imageSmoothingEnabled = false
     ctx.drawImage(image, 0, 0, w, h)
   }
   image.src = src
   koreaWall.querySelector(selector).append(canvas)
 }
-pixelProp('.telescope', 'assets/korea/namsan-binoculars.png', 58, 125)
-pixelProp('.bench', 'assets/korea/bench.png', 97, 60)
+pixelProp('.telescope', 'assets/pixelated/korea/namsan-binoculars.png', 58, 125)
+pixelProp('.bench', 'assets/pixelated/korea/bench.png', 97, 60)
 
 const binoculars = element('button','',openBinoculars)
 binoculars.setAttribute('aria-label','Look through binoculars')
@@ -290,7 +319,7 @@ let koreaTargets = []
 const vista = new Image()
 vista.className = 'vista'
 vista.alt = 'Seoul evening panorama with the Han River and Lotte World Tower'
-vista.src = 'assets/korea/seoul-night.png'
+vista.src = 'assets/pixelated/korea/seoul-night.png'
 vista.draggable = false
 const panorama = element('div','')
 panorama.className = 'panorama'
@@ -398,36 +427,60 @@ function openBinoculars() {
 
 function mountPhotos() {
   for (const frame of koreaWall.querySelectorAll('.mount')) frame.remove()
-  koreaSlots.forEach((item, i) => {
+  const walls = koreaExhibit.selectWalls()
+  for (let i = 0; i < 4; i++) {
+    const item = walls[i] || {src:''}
     const frame = item.src ? element('button','',()=>view(koreaExhibit.photos.indexOf(item))) : element('div','')
     frame.className = 'mount'
     frame.classList.toggle('portrait', i >= 2)
     frame.dataset.number = String(i+1).padStart(2,'0')
     if (item.src) {
       const image = new Image()
-      image.src = item.src
+      image.dataset.original = item.src
+      image.src = item.floorSrc || item.src
       image.alt = item.title
       frame.append(image)
     }
     // Two landscapes share the first wall, then one portrait per wall.
     photoBays[i < 2 ? 0 : i - 1].append(frame)
-  })
+  }
   if (floorIndex === 1) updateTargets()
 }
-mountPhotos()
+
+function chooseLandscape(frames) {
+  const choices = element('div','')
+  choices.id = 'landscape-choices'
+  frames.forEach((frame, i) => {
+    const image = frame.querySelector('img')
+    if (!image) return
+    const choice = element('button', '', () => frame.click())
+    choice.setAttribute('aria-label', (i ? 'Bottom photo' : 'Top photo') + ', ' + image.alt)
+    choice.append(picture({src: image.dataset.original, title: image.alt}), image.alt)
+    choices.append(choice)
+  })
+  choices.onkeydown = e => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault()
+      const choice = (e.key === 'ArrowUp' ? choices.firstElementChild : choices.lastElementChild)
+      choice.focus()
+    }
+  }
+  panel('Choose a photo', choices)
+  choices.firstElementChild.focus()
+}
 
 function updateTargets() {
   const bay = $('.telescope')
   const center = wall => koreaWall.offsetLeft + wall.offsetLeft + wall.offsetWidth / 2
-  koreaTargets = [{button: binoculars, center: center(bay), radius: 135, label: 'Binoculars'}]
+  koreaTargets = [{action: openBinoculars, center: center(bay), radius: 135, label: 'Binoculars'}]
   for (const wall of photoBays) {
-    const buttons = wall.querySelectorAll('button.mount')
-    buttons.forEach((button, i) => {
-      // Split a shared wall into left (upper photo) and right (lower photo).
-      const radius = wall.offsetWidth / (2 * buttons.length)
-      const offset = buttons.length === 1 ? 0 : i ? radius : -radius
-      const label = buttons.length === 1 ? 'View photo' : 'Photo ' + button.dataset.number
-      koreaTargets.push({button, center: center(wall) + offset, radius, label})
+    if (!wall.querySelector('button.mount')) continue
+    const frames = wall.querySelectorAll('.mount')
+    const stacked = frames.length > 1
+    koreaTargets.push({
+      action: stacked ? () => chooseLandscape(frames) : () => frames[0].click(),
+      center: center(wall), radius: wall.offsetWidth / 2,
+      label: stacked ? 'Choose photo' : 'View photo'
     })
   }
 }
@@ -440,13 +493,11 @@ async function loadFloor(exhibit, file) {
   exhibit.status = 'Loading photos…'
   refresh()
   try {
-    const {slots, errors} = await readPhotos(await file, floors[exhibit.index])
+    const {photos, selectWalls, errors} = await readPhotos(await file, floors[exhibit.index])
     exhibit.status = errors.length ? 'Could not load photo positions ' + errors.join(', ') + '. Check the public Flickr links.' : ''
-    exhibit.photos = slots.filter(Boolean)
-    if (exhibit === koreaExhibit) {
-      koreaSlots = Array.from({length:4}, (_, i) => slots[i] || {src:''})
-      mountPhotos()
-    }
+    exhibit.photos = photos
+    exhibit.selectWalls = selectWalls
+    if (exhibit === koreaExhibit && floorIndex === exhibit.index) mountPhotos()
   } catch {
     exhibit.status = 'Could not read ' + exhibit.file
   }
@@ -472,7 +523,7 @@ function travel(index) {
   liftX = korea ? 182 : width / 2
   world.classList.toggle('korea',korea)
   world.style.width = roomWidth + 'px'
-  if (korea) updateTargets()
+  if (korea) mountPhotos()
   lift.style.left = (liftX - 80) + 'px'
   promptButton.style.left = liftX + 'px'
   world.setAttribute('aria-label', floors[index])
@@ -507,7 +558,7 @@ dialog.onclose = () => {
   dialog.classList.remove('elevator','binoculars','photo-viewer')
 }
 lift.onclick = elevator
-promptButton.onclick = () => nearby?.click()
+promptButton.onclick = () => nearby?.()
 function clearMovement() {
   panKeys.clear()
   keys.clear()
@@ -536,7 +587,7 @@ window.addEventListener('keydown',e=>{
     keys.add(e.code)
   } else if (['Space','ArrowUp','KeyW'].includes(e.code)) {
     if (!e.repeat) jump()
-  } else if (e.code==='KeyE' && nearby && !e.repeat) nearby.click()
+  } else if (e.code==='KeyE' && nearby && !e.repeat) nearby()
   else return
   e.preventDefault()
 })
@@ -559,6 +610,7 @@ world.onpointerdown = e=>{
   if (e.target===world) target = clamp((e.clientX+camera)/scale,65,roomWidth-65)
 }
 function resize() {
+  if (dialog.open) fitLandscape()
   scale = Math.max(innerHeight/height,innerWidth/width)
   topOffset = (innerHeight-height*scale)*.83
 }
@@ -584,13 +636,13 @@ function update(dt) {
     stride = ((stride ?? 0) + Math.abs(x-before)*4/stepLength)%8
   } else stride = null
   const exhibit = floorIndex === 1 && koreaTargets.find(t => Math.abs(x-t.center) <= t.radius)
-  const interaction = elevation ? null : Math.abs(x-liftX)<170 ? lift : exhibit?.button
+  const interaction = elevation ? null : Math.abs(x-liftX)<170 ? elevator : exhibit?.action
   if (interaction !== nearby) {
     nearby = interaction
     promptButton.textContent = 'E · ' + (exhibit?.label ?? 'Elevator')
     promptButton.style.left = (exhibit?.center ?? liftX) + 'px'
-    promptButton.classList.toggle('at-viewer', nearby === binoculars)
-    promptButton.classList.toggle('at-photo', !!nearby && nearby !== lift && nearby !== binoculars)
+    promptButton.classList.toggle('at-viewer', nearby === openBinoculars)
+    promptButton.classList.toggle('at-photo', !!nearby && nearby !== elevator && nearby !== openBinoculars)
   }
 }
 function render() {

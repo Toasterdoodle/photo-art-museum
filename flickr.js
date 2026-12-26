@@ -65,9 +65,19 @@ async function flickrPhoto(url) {
 }
 
 async function readPhotos(text, floor) {
-  const rows = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'))
+  const rows = []
+  let orientation = null
+  for (const line of text.split(/\r?\n/)) {
+    const row = line.trim()
+    if (!row || row.startsWith('#')) continue
+    if (/^(portrait|landscape)$/i.test(row)) {
+      orientation = row.toLowerCase()
+      continue
+    }
+    rows.push({row, orientation})
+  }
   const errors = []
-  const slots = await Promise.all(rows.map(async (row, i) => {
+  const slots = await Promise.all(rows.map(async ({row}, i) => {
     if (row === '-') return null
     const [link, title, caption] = row.split('|').map(part => part.trim())
     try {
@@ -81,5 +91,14 @@ async function readPhotos(text, floor) {
       return null
     }
   }))
-  return {slots, errors: errors.sort((a,b) => a-b)}
+  // Keep gallery order independent of the random wall selection.
+  const photos = slots.filter(Boolean)
+  const selectWalls = () => orientation
+    ? ['landscape', 'portrait'].flatMap(type => {
+        const pool = slots.filter((photo, i) => photo && rows[i].orientation === type)
+        const pick = () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]
+        return [pick(), pick()]
+      })
+    : slots.slice(0, 4) // Legacy lists use fixed positions, including dashes.
+  return {photos, selectWalls, errors: errors.sort((a,b) => a-b)}
 }

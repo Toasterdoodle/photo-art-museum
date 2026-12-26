@@ -1,5 +1,7 @@
 """Serve the museum locally or save Flickr metadata for a static deployment."""
 import hashlib
+from functools import lru_cache
+from io import BytesIO
 import json
 import shutil
 import time
@@ -44,13 +46,37 @@ def metadata(photo_id):
                 flickr=tags['og:url'], caption=tags.get('og:description', ''))
 
 
+@lru_cache(maxsize=512)
+def floor_image(src, directory):
+    from PIL import Image, ImageOps
+
+    if not re.fullmatch(r'https://[a-z0-9-]+\.staticflickr\.com/[^?#]+', src):
+        raise ValueError('Expected a Flickr image')
+    with urlopen(src, context=TLS, timeout=15) as response:
+        with Image.open(BytesIO(response.read())) as image:
+            # Average all neighbors in each square, including partial edge blocks.
+            grid = ImageOps.exif_transpose(image).convert('RGB').reduce(12)
+    output = BytesIO()
+    grid.save(output, format='PNG')
+    png = output.getvalue()
+    path = Path('floor-photos') / (hashlib.sha256(png).hexdigest()[:24] + '.png')
+    (directory / path).parent.mkdir(exist_ok=True)
+    (directory / path).write_bytes(png)
+    return path.as_posix()
+
+
 class Museum(SimpleHTTPRequestHandler):
     def do_GET(self):
         match = re.fullmatch(r'/api/flickr/([0-9]{1,20})', self.path)
         if not match:
             return super().do_GET()
         try:
-            body = json.dumps(metadata(match[1])).encode()
+            photo = metadata(match[1])
+            try:
+                photo['floorSrc'] = floor_image(photo['src'], ROOT)
+            except (ImportError, OSError, ValueError) as error:
+                self.log_message('Using original floor photo: %s', error)
+            body = json.dumps(photo).encode()
         except (OSError, ValueError, KeyError):
             self.send_error(502, 'Flickr metadata unavailable')
             return
@@ -66,7 +92,7 @@ def photo_ids(lists):
     for filename, text in lists.items():
         for line in text.splitlines():
             link = line.partition('|')[0].strip()
-            if link in ('', '-') or link.startswith('#'):
+            if line.strip().lower() in ('portrait', 'landscape') or link in ('', '-') or link.startswith('#'):
                 continue
             match = re.search(r'flickr\.com/photos/[^/]+/(\d+)|staticflickr\.com/.+?/(\d+)_', link)
             if match:
@@ -80,10 +106,12 @@ def photo_ids(lists):
                 raise ValueError(f'Unrecognized Flickr link in {filename}: {link}')
 
 
-def fetch_photo(photo_id):
+def fetch_photo(photo_id, directory):
     for attempt in range(3):
         try:
-            return metadata(photo_id)
+            photo = metadata(photo_id)
+            photo['floorSrc'] = floor_image(photo['src'], directory)
+            return photo
         except (OSError, ValueError, KeyError) as error:
             if attempt == 2:
                 raise RuntimeError(f'Could not load Flickr photo {photo_id}: {error}') from error
@@ -93,14 +121,14 @@ def fetch_photo(photo_id):
 def sync(pages=False):
     lists = {p.name: p.read_text(encoding='utf-8') for p in sorted((ROOT / 'photos').glob('*.txt'))}
     ids = sorted(set(photo_ids(lists)))
+    site = ROOT / '_site' if pages else ROOT
+    site.mkdir(exist_ok=not pages)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        photos = dict(zip(ids, pool.map(fetch_photo, ids)))
+        photos = dict(zip(ids, pool.map(lambda photo_id: fetch_photo(photo_id, site), ids)))
     data = 'const flickrCache = ' + json.dumps(photos, indent=2) + '\n'
     data += 'const savedLists = ' + json.dumps(lists, indent=2) + '\n'
     if pages:
         # Publish a consistent snapshot even when a browser caches an older page.
-        site = ROOT / '_site'
-        site.mkdir()
         cache = 'flickr-' + hashlib.sha256(data.encode()).hexdigest()[:16] + '.js'
         (site / cache).write_text(data, encoding='utf-8')
         html = (ROOT / 'index.html').read_text(encoding='utf-8')
@@ -108,7 +136,9 @@ def sync(pages=False):
         (site / 'index.html').write_text(html, encoding='utf-8')
         for name in ('game.js', 'style.css', 'flickr.js'):
             shutil.copyfile(ROOT / name, site / name)
-        shutil.copytree(ROOT / 'assets', site / 'assets')
+        shutil.copytree(ROOT / 'assets/pixelated', site / 'assets/pixelated')
+        for name in ('portrait.jpg', 'favicon-16.png', 'favicon-32.png', 'moonlight-camera.svg'):
+            shutil.copyfile(ROOT / 'assets' / name, site / 'assets' / name)
     else:
         (ROOT / 'flickr-cache.js').write_text(data, encoding='utf-8')
     print(f'Saved metadata for {len(ids)} photos.')

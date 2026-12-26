@@ -1,136 +1,187 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Moonlight Museum · Main Lobby</title>
-<link rel="stylesheet" href="style.css?v=korea-viewer">
-<script defer src="flickr-cache.js"></script>
-<script defer src="flickr.js?v=live-descriptions"></script>
-<script defer src="game.js?v=live-descriptions"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Moonlight Museum · Main Lobby</title>
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="stylesheet" href="style.css?v=floor-photos">
+  <script defer src="flickr-cache.js"></script>
+  <script defer src="flickr.js?v=wall-selection"></script>
+  <script defer src="game.js?v=floor-photos"></script>
 </head>
+
 <body>
-<main id="world" aria-label="Main Lobby">
-<div id="vase-cases" aria-hidden="true">
-  <img class="wide" src="assets/hall/vase-case-wide.png" alt="" style="left:7px">
-  <img src="assets/hall/vase-case.png" alt="" style="left:194px">
-  <img class="right" src="assets/hall/vase-case.png" alt="" style="left:1395px">
-  <img class="wide right" src="assets/hall/vase-case-wide.png" alt="" style="left:1523px">
-</div>
-<div id="facade" aria-hidden="true"></div>
-<div id="ceiling-glows" aria-hidden="true">
-  <!-- Left skylight track -->
-  <span class="lg" style="left:42px;top:64px"></span>
-  <span class="lg" style="left:76px;top:92px"></span>
-  <span class="lg" style="left:108px;top:113px"></span>
-  <span class="lg" style="left:141px;top:136px"></span>
-  <span class="sm" style="left:195px;top:173px"></span>
-  <span class="md" style="left:219px;top:196px"></span>
-  <span class="sm" style="left:238px;top:209px"></span>
-  <span class="md" style="left:258px;top:226px"></span>
-  <span class="md" style="left:283px;top:243px"></span>
-  <span class="sm" style="left:336px;top:283px"></span>
-  <span class="sm" style="left:359px;top:299px"></span>
-  <!-- Right skylight track -->
-  <span class="lg" style="left:1630px;top:64px"></span>
-  <span class="lg" style="left:1598px;top:92px"></span>
-  <span class="lg" style="left:1565px;top:113px"></span>
-  <span class="lg" style="left:1533px;top:136px"></span>
-  <span class="md" style="left:1463px;top:191px"></span>
-  <span class="md" style="left:1431px;top:217px"></span>
-  <span class="md" style="left:1407px;top:234px"></span>
-  <span class="sm" style="left:1391px;top:245px"></span>
-  <span class="md" style="left:1347px;top:278px"></span>
-  <span class="sm" style="left:1327px;top:293px"></span>
-  <span class="sm" style="left:1318px;top:301px"></span>
-  <!-- Left upper ledges -->
-  <span class="md" style="left:21px;top:250px"></span>
-  <span class="md" style="left:69px;top:271px"></span>
-  <span class="md" style="left:117px;top:291px"></span>
-  <span class="sm" style="left:195px;top:320px"></span>
-  <span class="sm" style="left:211px;top:334px"></span>
-  <span class="sm" style="left:237px;top:345px"></span>
-  <!-- Right upper ledges -->
-  <span class="md" style="left:1656px;top:251px"></span>
-  <span class="md" style="left:1611px;top:271px"></span>
-  <span class="md" style="left:1571px;top:290px"></span>
-  <span class="sm" style="left:1467px;top:335px"></span>
-  <span class="sm" style="left:1440px;top:347px"></span>
-  <!-- Left balcony undersides -->
-  <span class="md" style="left:11px;top:530px"></span>
-  <span class="md" style="left:69px;top:535px"></span>
-  <span class="md" style="left:131px;top:539px"></span>
-  <span class="md" style="left:225px;top:546px"></span>
-  <span class="md" style="left:269px;top:549px"></span>
-  <span class="sm" style="left:344px;top:552px"></span>
-  <span class="xs" style="left:366px;top:553px"></span>
-  <!-- Right balcony undersides -->
-  <span class="xs" style="left:1313px;top:553px"></span>
-  <span class="sm" style="left:1334px;top:552px"></span>
-  <span class="md" style="left:1410px;top:549px"></span>
-  <span class="md" style="left:1452px;top:547px"></span>
-  <span class="md" style="left:1547px;top:541px"></span>
-  <span class="md" style="left:1600px;top:535px"></span>
-  <span class="md" style="left:1660px;top:530px"></span>
-</div>
-<div id="window-glows" aria-hidden="true">
-  <span style="left:98px;top:224px"></span>
-  <span style="left:189px;top:224px"></span>
-  <span style="left:309px;top:224px"></span>
-  <span style="left:418px;top:224px"></span>
-  <span style="left:527px;top:224px"></span>
-  <span style="left:647px;top:224px"></span>
-  <span style="left:738px;top:224px"></span>
-  <span style="left:88px;top:385px"></span>
-  <span style="left:167px;top:385px"></span>
-  <span style="left:249px;top:385px"></span>
-  <span style="left:587px;top:385px"></span>
-  <span style="left:669px;top:385px"></span>
-  <span style="left:748px;top:385px"></span>
-</div>
-<div id="floor-shadows" aria-hidden="true">
-  <canvas></canvas>
-  <div id="shadow"></div>
-</div>
-<div id="lanterns" aria-hidden="true">
-  <img src="assets/hall/lantern.png" alt="">
-  <img src="assets/hall/lantern.png" alt="">
-</div>
-<div id="sculptures" aria-hidden="true">
-  <img src="assets/hall/horse.png" alt="" style="left:216px;bottom:141px;height:186px">
-  <img src="assets/hall/muse.png" alt="" style="left:387px;bottom:178px;height:194px">
-  <img src="assets/hall/reader.png" alt="" style="left:555px;bottom:153px;height:146px">
-  <img src="assets/hall/bust.png" alt="" style="left:1117px;bottom:153px;height:146px;--face:-1">
-  <img src="assets/hall/victory.png" alt="" style="left:1285px;bottom:178px;height:194px">
-  <img src="assets/hall/stag.png" alt="" style="left:1456px;bottom:141px;height:186px">
-</div>
-<button id="lift" aria-label="Open elevator"><span></span></button>
-<div id="lantern-glows" aria-hidden="true">
-  <div class="lantern-glow"><span></span><span></span><span></span></div>
-  <div class="lantern-glow"><span></span><span></span><span></span></div>
-</div>
-<div id="player"><div id="sprite"></div></div>
-<button id="prompt" hidden>E · Elevator</button>
-</main>
-<header>
-<div class="plaque brand">
-<svg viewBox="0 0 24 22" width="48" shape-rendering="crispEdges" aria-hidden="true">
-<path fill="#301b20" d="M1 5h2V3h5V1h9v3h5v2h2v13h-2v2H2v-2H0V6h1z"/>
-<path fill="#ffcf68" d="M2 6h7V3h6v3h7v12H2z"/>
-<path fill="#b9632b" d="M2 9h20v8H2z"/>
-<path fill="#fff2b1" d="M3 6h5v1H3zm15 1h3v2h-3zM9 6h6v2h2v2h1v5h-2v2h-2v1H9v-1H7v-2H6v-5h1V8h2z"/>
-<circle cx="12" cy="12" r="5" fill="#452535"/><circle cx="12" cy="12" r="3.5" fill="#19808a"/><path fill="white" d="M10 9h3v2h-3z"/>
-</svg>
-<div>Moonlight Museum<small>Main Lobby</small></div>
-</div>
-<nav>
-<button id="gallery" class="plaque"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m3 18 6-5 3 3 5-6 5 6"/></svg><span>View All Photos</span></button>
-<button class="plaque" id="sound" aria-label="Sound effects" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="m17 10 5 5m0-5-5 5"/></svg></button>
-<button class="plaque" id="help" aria-label="How to play">?</button>
-</nav>
-</header>
-<footer><kbd>←</kbd><kbd>→</kbd> Move <i></i><kbd>Space</kbd> Jump <i></i><kbd>E</kbd> Interact</footer>
-<div id="touch"><button class="plaque" data-dir="-1" aria-label="Walk left">←</button><button class="plaque" data-dir="1" aria-label="Walk right">→</button><button class="plaque" id="jump" aria-label="Jump">↑</button></div>
-<dialog class="plaque"><button id="close" aria-label="Close">×</button><div id="content"></div></dialog>
+  <main id="world" aria-label="Main Lobby">
+    <div id="vase-cases" aria-hidden="true">
+      <img class="wide" src="assets/pixelated/hall/vase-case-wide.png" alt="" style="left:7px">
+      <img src="assets/pixelated/hall/vase-case.png" alt="" style="left:194px">
+      <img class="right" src="assets/pixelated/hall/vase-case.png" alt="" style="left:1395px">
+      <img class="wide right" src="assets/pixelated/hall/vase-case-wide.png" alt="" style="left:1523px">
+    </div>
+    <div id="facade" aria-hidden="true"></div>
+    <div id="ceiling-glows" aria-hidden="true">
+      <!-- Left skylight track -->
+      <span class="lg" style="left:42px;top:64px"></span>
+      <span class="lg" style="left:76px;top:92px"></span>
+      <span class="lg" style="left:108px;top:113px"></span>
+      <span class="lg" style="left:141px;top:136px"></span>
+      <span class="sm" style="left:195px;top:173px"></span>
+      <span class="md" style="left:219px;top:196px"></span>
+      <span class="sm" style="left:238px;top:209px"></span>
+      <span class="md" style="left:258px;top:226px"></span>
+      <span class="md" style="left:283px;top:243px"></span>
+      <span class="sm" style="left:336px;top:283px"></span>
+      <span class="sm" style="left:359px;top:299px"></span>
+      <!-- Right skylight track -->
+      <span class="lg" style="left:1630px;top:64px"></span>
+      <span class="lg" style="left:1598px;top:92px"></span>
+      <span class="lg" style="left:1565px;top:113px"></span>
+      <span class="lg" style="left:1533px;top:136px"></span>
+      <span class="md" style="left:1463px;top:191px"></span>
+      <span class="md" style="left:1431px;top:217px"></span>
+      <span class="md" style="left:1407px;top:234px"></span>
+      <span class="sm" style="left:1391px;top:245px"></span>
+      <span class="md" style="left:1347px;top:278px"></span>
+      <span class="sm" style="left:1327px;top:293px"></span>
+      <span class="sm" style="left:1318px;top:301px"></span>
+      <!-- Left upper ledges -->
+      <span class="md" style="left:21px;top:250px"></span>
+      <span class="md" style="left:69px;top:271px"></span>
+      <span class="md" style="left:117px;top:291px"></span>
+      <span class="sm" style="left:195px;top:320px"></span>
+      <span class="sm" style="left:211px;top:334px"></span>
+      <span class="sm" style="left:237px;top:345px"></span>
+      <!-- Right upper ledges -->
+      <span class="md" style="left:1656px;top:251px"></span>
+      <span class="md" style="left:1611px;top:271px"></span>
+      <span class="md" style="left:1571px;top:290px"></span>
+      <span class="sm" style="left:1467px;top:335px"></span>
+      <span class="sm" style="left:1440px;top:347px"></span>
+      <!-- Left balcony undersides -->
+      <span class="md" style="left:11px;top:530px"></span>
+      <span class="md" style="left:69px;top:535px"></span>
+      <span class="md" style="left:131px;top:539px"></span>
+      <span class="md" style="left:225px;top:546px"></span>
+      <span class="md" style="left:269px;top:549px"></span>
+      <span class="sm" style="left:344px;top:552px"></span>
+      <span class="xs" style="left:366px;top:553px"></span>
+      <!-- Right balcony undersides -->
+      <span class="xs" style="left:1313px;top:553px"></span>
+      <span class="sm" style="left:1334px;top:552px"></span>
+      <span class="md" style="left:1410px;top:549px"></span>
+      <span class="md" style="left:1452px;top:547px"></span>
+      <span class="md" style="left:1547px;top:541px"></span>
+      <span class="md" style="left:1600px;top:535px"></span>
+      <span class="md" style="left:1660px;top:530px"></span>
+    </div>
+    <div id="window-glows" aria-hidden="true">
+      <span style="left:98px;top:224px"></span>
+      <span style="left:189px;top:224px"></span>
+      <span style="left:309px;top:224px"></span>
+      <span style="left:418px;top:224px"></span>
+      <span style="left:527px;top:224px"></span>
+      <span style="left:647px;top:224px"></span>
+      <span style="left:738px;top:224px"></span>
+      <span style="left:88px;top:385px"></span>
+      <span style="left:167px;top:385px"></span>
+      <span style="left:249px;top:385px"></span>
+      <span style="left:587px;top:385px"></span>
+      <span style="left:669px;top:385px"></span>
+      <span style="left:748px;top:385px"></span>
+    </div>
+    <div id="floor-shadows" aria-hidden="true">
+      <canvas></canvas>
+      <div id="shadow"></div>
+    </div>
+    <div id="lanterns" aria-hidden="true">
+      <img src="assets/pixelated/hall/3px-average/lantern.png" alt="">
+      <img src="assets/pixelated/hall/3px-average/lantern.png" alt="">
+    </div>
+    <div id="sculptures" aria-hidden="true">
+      <img src="assets/pixelated/hall/3px-average/horse.png" alt="" style="left:216px;bottom:141px;height:232px">
+      <img src="assets/pixelated/hall/3px-average/muse.png" alt="" style="left:387px;bottom:178px;height:242px">
+      <img src="assets/pixelated/hall/3px-average/reader.png" alt="" style="left:555px;bottom:153px;height:182px">
+      <img src="assets/pixelated/hall/3px-average/bust.png" alt=""
+        style="left:1117px;bottom:153px;height:182px;--face:-1">
+      <img src="assets/pixelated/hall/3px-average/victory.png" alt="" style="left:1285px;bottom:178px;height:242px">
+      <img src="assets/pixelated/hall/3px-average/stag.png" alt="" style="left:1456px;bottom:141px;height:232px">
+    </div>
+    <button id="lift" aria-label="Open elevator"><span></span></button>
+    <div id="lantern-glows" aria-hidden="true">
+      <div class="lantern-glow"><span></span><span></span><span></span></div>
+      <div class="lantern-glow"><span></span><span></span><span></span></div>
+    </div>
+    <div id="player">
+      <div id="sprite"></div>
+    </div>
+    <button id="prompt" hidden>E · Elevator</button>
+  </main>
+  <header>
+    <div class="plaque brand">
+      <img src="assets/moonlight-camera.svg" width="48" height="42" alt="">
+      <div>Moonlight Museum<small>Main Lobby</small></div>
+    </div>
+    <nav>
+      <button id="about" class="plaque" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="7" r="4" />
+          <path d="M4 21v-2a8 6 0 0 1 16 0v2z" />
+        </svg>About Me</button>
+      <button id="gallery" class="plaque"><svg viewBox="0 0 24 24">
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <circle cx="8" cy="9" r="1" />
+          <path d="m3 18 6-5 3 3 5-6 5 6" />
+        </svg><span>View All Photos</span></button>
+      <button class="plaque" id="sound" aria-label="Sound effects" aria-pressed="false"><svg viewBox="0 0 24 24">
+          <path d="M3 9h4l6-5v16l-6-5H3z" />
+          <path id="waves" d="m17 10 5 5m0-5-5 5" />
+        </svg></button>
+      <button class="plaque" id="help" aria-label="How to play">?</button>
+    </nav>
+  </header>
+  <footer><kbd>←</kbd><kbd>→</kbd> Move <i></i><kbd>Space</kbd> Jump <i></i><kbd>E</kbd> Interact</footer>
+  <div id="touch"><button class="plaque" data-dir="-1" aria-label="Walk left">←</button><button class="plaque"
+      data-dir="1" aria-label="Walk right">→</button><button class="plaque" id="jump" aria-label="Jump">↑</button></div>
+  <template id="about-me">
+    <figure class="portrait bio">
+      <img class="photo" src="assets/portrait.jpg" alt="Me in a red jacket on a snowy night">
+      <figcaption>
+        <h2>About Me</h2>
+        <p>Hi, my name is Michael Chen and I’m the photographer behind Moonlight Museum! I currently live in New York City but I'm originally from Boston, Massachusetts. I've been taking photos for about 6 years now and mostly specialize in portraits though I take plenty of landscape photos as well. I've used lots of different cameras throughout the past 6 years, but these days I mostly stick to my trusty Canon R6 and my 50mm F1.2L lens. I built this little museum to share some of my photos and the stories behind them.</p>
+        <p>Thanks so much for stopping by!</p>
+        <div class="profiles">
+          <a href="https://www.flickr.com/photos/toasterdoodle" target="_blank" rel="noopener"
+            title="Flickr @toasterdoodle">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5.5" cy="12" r="5" />
+              <circle cx="18.5" cy="12" r="5" />
+            </svg>
+            My Flickr
+          </a>
+          <a href="https://www.instagram.com/bokehbuddy/" target="_blank" rel="noopener" title="Instagram @bokehbuddy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5.5" />
+              <circle cx="12" cy="12" r="4.7" />
+              <circle cx="17.8" cy="6.2" r="1.3" fill="currentColor" stroke="none" />
+            </svg>
+            My Instagram
+          </a>
+          <a href="https://github.com/Toasterdoodle" target="_blank" rel="noopener" title="GitHub @Toasterdoodle">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+            </svg>
+            My Github
+          </a>
+        </div>
+      </figcaption>
+    </figure>
+  </template>
+  <dialog class="plaque"><button id="close" aria-label="Close">×</button>
+    <div id="content"></div>
+  </dialog>
 </body>
+
 </html>

@@ -1,13 +1,12 @@
-# Korea • Replace each dash with a public Flickr photo link.
-# Keep a dash to leave a frame empty. Blank lines and comments are ignored.
-# Optional format: link | Custom title | Caption
-# Extra links after frame 4 appear in View All Korea Photos.
+# Korea floor - add flickr links to portrait photos under "Portrait" and links to landscape photos under "Landscape"
+# Blank lines and comments are ignored.
+# Optional format: link | custom title | caption
+# The website will pick 2 portrait photos and 2 landscape photos to display on the floor at random.
+# All other photos appear under the "View All Korea Photos" section.
 
-# 1 • Upper landscape
--
-# 2 • Lower landscape
--
-# 3 • First portrait
+Portrait
 https://www.flickr.com/photos/toasterdoodle/54051312799/in/datetaken-public/
-# 4 • Second portrait
--
+
+Landscape
+https://www.flickr.com/photos/toasterdoodle/54051213588/in/datetaken-public/
+https://www.flickr.com/photos/toasterdoodle/54078474886/in/datetaken-public/

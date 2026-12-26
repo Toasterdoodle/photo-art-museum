@@ -3,7 +3,7 @@ body{margin:0;overflow:hidden;background:#38201a;color:#fff5ce;font: bold 16px '
 button{cursor:pointer;font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 [hidden]{display:none!important}
-#world{image-rendering:pixelated;position:absolute;top:0;left:0;background:url(assets/hall/room-vitrines.png) center/100% 100%;transform-origin:0 0;width:1672px;height:941px}
+#world{image-rendering:pixelated;position:absolute;top:0;left:0;background:url(assets/pixelated/hall/room-vitrines.png) center/100% 100%;transform-origin:0 0;width:1672px;height:941px}
 #world>*{position:absolute}
 #vase-cases{inset:0;pointer-events:none}
 /* Project the cabinets onto the side walls. Compensate for the width
@@ -21,8 +21,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #player{pointer-events:none;z-index:2}
 #shadow{position:absolute;width:72px;height:12px;background:#330f19a8;filter:blur(3px);border-radius:100%;top:817px}
 #player{width:148px;height:148px}
-#sprite{position:relative;height:100%;background:url(assets/resident.png?v=body) no-repeat;background-size:300% 300%;transform-origin:center bottom}
-#sprite::after{content:"";position:absolute;inset:0;background:url(assets/resident-head.png) center/contain no-repeat}
+#sprite{position:relative;height:100%;background:url(assets/pixelated/resident.png?v=body) no-repeat;background-size:300% 300%;transform-origin:center bottom}
+#sprite::after{content:"";position:absolute;inset:0;background:url(assets/pixelated/resident-head.png) center/contain no-repeat}
 #sprite.idle{animation:breathe 2s ease-in-out infinite alternate}
 @keyframes breathe{to{transform:scaleY(.98)}}
 #prompt{z-index:3;transform:translate(-50%,-100%);left:836px;top:547px;padding:8px 14px;border-radius:10px;background:#fff0bd;color:#482119;border:3px solid #572d20;font-size:19px;box-shadow:0 3px #2d1318}
@@ -30,11 +30,12 @@ header,nav,.brand,button.plaque,footer,#touch{display:flex;align-items:center;ga
 header{position:fixed;inset:24px 26px auto;justify-content:space-between;pointer-events:none}
 nav{pointer-events:auto}
 .plaque,footer{background:linear-gradient(#394364,#202943 60%,#161c34);border:2px solid #ffda82;border-radius:12px;box-shadow:0 0 0 3px #15152b,0 5px 0 2px #14152aba,inset 0 0 0 2px #606686,0 7px 12px #290d133d;text-shadow:0 2px #32141c}
+.brand img{height:auto;image-rendering:pixelated}
 .brand{padding:9px 20px 9px 13px;font: bold 22px Georgia,serif}
 small{display:block;font:bold 14px 'Trebuchet MS',sans-serif;color:#ffd37b;margin-top:2px}
 button.plaque{height:46px;min-width:46px;justify-content:center;gap:9px}
 button.plaque:hover,button.plaque:active,#close:hover{filter:brightness(1.3)}
-#gallery{padding:0 16px}
+#about,#gallery{padding:0 16px}
 nav svg{width:23px;fill:none;stroke:#ffdf8c;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #help,#touch button{font-size:24px}
 footer{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);padding:7px 18px;font-size:14px;gap:7px;white-space:nowrap;border:1px solid #d9ad73;background:#181d35ed;box-shadow:0 2px 4px #201010}
@@ -47,9 +48,14 @@ dialog::backdrop{background:#1c0f18bb;backdrop-filter:blur(5px)}
 #close{position:absolute;right:9px;top:7px;font-size:26px;width:32px;color:#ffdb84}
 h2{font: bold 24px Georgia;margin:0 28px 18px;color:#ffdf95}
 p{line-height:1.6;max-width:36em}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:20px}
+.grid{--thumbnail-width:280px;display:grid;grid-template-columns:repeat(2,minmax(0,var(--thumbnail-width)));gap:20px}
 .grid :is(img,canvas),.photo{display:block;border:3px solid #eabb63;border-radius:4px;margin-bottom:8px}
-.grid :is(img,canvas){width:100%;aspect-ratio:1.58;object-fit:cover}
+.grid :is(img,canvas){max-width:100%;max-height:55dvh;margin-inline:auto}
+.grid img.portrait-thumbnail{max-width:min(85%,195.5px);max-height:47dvh}
+@media(max-width:550px){
+  .grid{grid-template-columns:minmax(0,var(--thumbnail-width))}
+  .grid button:not(:only-child) img.portrait-thumbnail{max-width:min(195.5px,(45vw - 10px) * .85)}
+}
 #gallery-list > button{margin-top:18px;color:#ffdf95;text-decoration:underline;text-underline-offset:4px}
 #gallery-list .grid{margin-inline:auto;width:fit-content;max-width:100%}
 .grid button:hover{color:#ffdb84}
@@ -58,21 +64,30 @@ figure{width:min(76vw,900px);margin:0}
 figure p{margin:10px auto}
 .controls{display:flex;justify-content:space-between;align-items:center;color:#ffdc90}
 .controls button{padding:6px 10px}
-@media(max-width:680px),(max-height:500px){
+.profiles{display:flex;flex-wrap:wrap;gap:clamp(12px,2vw,28px)}
+.profiles a{display:grid;place-items:center;gap:6px;padding:4px 0;border-radius:6px;font-size:clamp(13px,1.25vw,16px);text-decoration:none}
+.profiles svg{width:28px;height:28px;filter:drop-shadow(0 2px 2px #0008)}
+.profiles a:focus-visible{outline:2px solid currentColor}
+.profiles a:is(:hover,:focus-visible){color:white}
+@media(max-width:900px),(max-height:500px){
 header{inset:12px 12px auto}
 .brand{font-size:15px;padding:6px 9px;gap:6px}
-.brand svg{width:30px}
+.brand img{width:30px}
 small{font-size:11px}
 nav{gap:9px}
 button.plaque{min-width:34px;height:36px;font-size:13px;gap:4px}
-#gallery{padding:0 7px}
+#about,#gallery{padding:0 7px}
 nav svg{width:18px}
 #help{font-size:18px}
 footer{bottom:5px;transform:translateX(-50%) scale(.8)}
 dialog{padding:15px}
 }
 @media(pointer:coarse),(max-width:550px){footer{display:none}#touch{display:flex}#touch button{width:52px;height:48px;touch-action:none}}
-@media(max-width:365px){#gallery svg,.brand svg{display:none}}
+@media(max-width:640px){
+  #gallery span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:475px){#about svg,.brand img{display:none}}
+@media(max-width:410px){nav,header{gap:6px}.brand{max-width:105px}}
 /* One mirrored architectural bay pair, centered on the elevator axis. */
 #facade{
   /* The bottom 23px are transparent. Align the stone base with the floor at y=728. */
@@ -81,7 +96,7 @@ dialog{padding:15px}
 }
 #facade::before,#facade::after{
   content:'';position:absolute;inset:0 50% 0 0;
-  background:url(assets/hall/facade.png) left top/200% 100% no-repeat;
+  background:url(assets/pixelated/hall/3px-average/facade.png) left top/200% 100% no-repeat;
 }
 #facade::after{inset:0 0 0 50%;transform:scaleX(-1)}
 #window-glows{
@@ -145,7 +160,7 @@ dialog{padding:15px}
 /* At 160 × 198 the bottom 8px of the sprite are transparent.
    Anchor the visible sill to the wall/floor seam at y = 726. */
 #lift{
-  --sprite:url(assets/elevator.png);
+  --sprite:url(assets/pixelated/hall/6px/elevator.png);
   left:756px;top:536px;width:160px;height:198px;
   background:var(--sprite) center/100% 100% no-repeat;
   transform-origin:center 190px;transform:scale(.9);
@@ -184,13 +199,15 @@ dialog.elevator,dialog.elevator::backdrop{animation:arrive .22s .5s backwards}
 
 /* Korea has a moving skyline behind a fixed row of gallery bays. */
 #world.korea{
-  --deck:url(assets/korea/observation-deck.png);
+  --deck:url(assets/pixelated/korea/3px/observation-deck.png);
   --halo:#ffe4a680,#ffb55442 28%,#ff913015 62%,transparent;
   --spot:radial-gradient(ellipse 38px 21px,#ffefd358,#ffe0bd21 28%,transparent 70%);
   background:#100f19;overflow:hidden;
 }
+.korea #sprite{background-image:url(assets/pixelated/korea/3px/resident.png)}
+.korea #sprite::after{background-image:url(assets/pixelated/korea/3px/resident-head.png)}
 #skyline{display:none}
-.korea #skyline{background:url(assets/korea/seoul-evening.png) no-repeat}
+.korea #skyline{background:url(assets/pixelated/korea/seoul-evening.png) no-repeat}
 .korea #skyline{
   display:block;pointer-events:none;width:3432px;top:160px;height:466px;
   will-change:transform;
@@ -243,7 +260,7 @@ dialog.elevator,dialog.elevator::backdrop{animation:arrive .22s .5s backwards}
 .window-bay{position:relative;flex:1}
 .photo-bay{
   position:relative;flex:0 0 340px;
-  background:url(assets/korea/photo-wall.png) center 18px/100% 556px no-repeat;
+  background:url(assets/pixelated/korea/5px/photo-wall.png) center 18px/100% 556px no-repeat;
 }
 /* The sprite sheet includes the floor reflection below each bay. */
 .photo-bay::before{
@@ -288,7 +305,7 @@ dialog.elevator,dialog.elevator::backdrop{animation:arrive .22s .5s backwards}
 /* Keep the button over the doors and call switch. The full bay extends
    above it, from the ceiling rail to the sill at y = 705. */
 .korea #lift{
-  --sprite:url(assets/korea/elevator.png);
+  --sprite:url(assets/pixelated/korea/5px/elevator.png);
   top:301px;width:280px;height:404px;transform:translateX(-60px);
   background:none;filter:brightness(.92);
 }
@@ -341,7 +358,7 @@ dialog.elevator,dialog.elevator::backdrop{animation:arrive .22s .5s backwards}
 }
 button.mount{pointer-events:auto}
 button.mount:hover{outline:3px solid #ffdf97}
-.mount img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
+.mount img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 
 .telescope button{
   position:absolute;bottom:-41px;left:50%;transform:translateX(-50%);
@@ -404,35 +421,67 @@ dialog.binoculars,dialog.photo-viewer{
 }
 .photo-viewer #close{position:fixed}
 .photo-viewer #content:has(#gallery-list){max-width:90vw;padding:56px 0}
+#landscape-choices{display:grid;justify-items:center;gap:clamp(12px,2.5dvh,24px);margin-top:20px}
+#landscape-choices button{position:relative;outline:none;max-width:min(80vw,560px);overflow-wrap:anywhere}
+#landscape-choices img{display:block;max-width:min(80vw,560px);max-height:min(35dvh,calc(50dvh - 86px));margin:0 auto 8px;box-shadow:0 8px 40px #0009}
+#landscape-choices button:only-child img{max-height:55dvh}
+#landscape-choices button:is(:hover,:focus-visible)::before{
+  content:'';position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);
+  border:9px solid transparent;border-left:12px solid #ffdf95;border-right:0;
+}
 .photo-viewer #gallery-list{margin-top:20px}
-.photo-viewer .grid:has(> :only-child){grid-template-columns:minmax(0,230px);justify-content:center}
+.photo-viewer .grid:has(> :only-child){grid-template-columns:minmax(0,var(--thumbnail-width));justify-content:center}
 .photo-viewer .grid :is(img,canvas){border:0;border-radius:0;box-shadow:0 8px 40px #0009}
+.photo-viewer #content:has(figure){align-self:start}
 .photo-viewer figure{
   display:grid;justify-items:center;align-items:center;gap:16px;
-  width:min(90vw,1400px);padding:24px 0;
+  padding-top:calc(50dvh - var(--half-photo-height, 0px));
+  width:min(90vw,1400px);padding-bottom:24px;
 }
 .photo-viewer .photo{
   width:auto;height:auto;max-width:100%;max-height:72dvh;margin:0;
   border:0;border-radius:0;box-shadow:0 8px 40px #0009;
 }
-.photo-viewer figcaption{font-weight:400;line-height:1.5}
+.photo-viewer figcaption{margin-top:8px;font-weight:400;line-height:1.5}
 .photo-viewer h2{margin:0;font-size:clamp(22px,2.3vw,36px)}
-.photo-viewer p{white-space:pre-line;margin:1em 0}
+.photo-viewer p{max-width:48em;white-space:pre-line;margin:1em 0;text-align:left}
 figure a{color:#ffdf95;font-weight:bold;text-underline-offset:4px}
 .photo-viewer .controls{grid-column:1/-1;gap:12px}
+/* The photo and its caption share the width calculated by fitLandscape. */
+.photo-viewer:has(figure:not(.portrait)){overflow:hidden;touch-action:none}
+.photo-viewer #content:has(figure:not(.portrait)){align-self:center}
+.photo-viewer figure:not(.portrait){
+  display:flex;flex-direction:column;gap:clamp(6px,1.3dvh,16px);
+  width:92vw;padding:clamp(16px,4dvh,48px) 0;
+  font-size:clamp(12px,calc(1vw + 1.2dvh),16px);
+}
+.photo-viewer figure:not(.portrait) .photo{
+  width:100%;max-height:none;
+  background:none;box-shadow:none;filter:drop-shadow(0 8px 18px #0009);
+}
+.photo-viewer figure:not(.portrait) figcaption,
+.photo-viewer figure:not(.portrait) .controls{flex:none;margin:0}
+.photo-viewer figure:not(.portrait) figcaption{width:100%;margin-top:clamp(0px,3dvh - 20px,8px)}
+.photo-viewer figure:not(.portrait) p{
+  width:90%;max-width:none;margin:.75em auto;line-height:1.35;overflow-wrap:anywhere;
+}
+@media(max-height:500px),(max-width:360px){
+  .photo-viewer figure:not(.portrait){font-size:12px;gap:4px}
+  .photo-viewer figure:not(.portrait) p{line-height:1.2;margin:.5em auto}
+  .photo-viewer figure:not(.portrait) h2{font-size:18px}
+}
 @media(min-width:761px){
+  .photo-viewer #content:has(figure.portrait){align-self:center}
   .photo-viewer .portrait{
     --photo-height:min(84dvh,100dvh - 72px);
     padding:12px 0;width:auto;grid-template-columns:auto min(35vw,440px);column-gap:4vw;
   }
   .photo-viewer .portrait .photo{height:var(--photo-height);max-height:none;max-width:50vw;object-fit:contain;background:none;box-shadow:none}
-  .photo-viewer .portrait figcaption{text-align:left;max-height:var(--photo-height);overflow:auto}
+  .photo-viewer .portrait figcaption{margin-top:0;text-align:left;max-height:var(--photo-height);overflow:auto}
 }
 @media(max-width:760px){
-  .photo-viewer figure{padding:56px 0 20px}
+  .profiles{justify-content:center}
+  .photo-viewer figure{padding-bottom:20px}
   .photo-viewer .photo{max-height:66dvh}
-  .photo-viewer p{text-align:left}
 }
 .controls button:only-child{margin:auto}
-.grid:has(>button:only-child){grid-template-columns:minmax(0,230px)}
-.grid button:only-child img{aspect-ratio:auto;max-height:55dvh;object-fit:contain}
