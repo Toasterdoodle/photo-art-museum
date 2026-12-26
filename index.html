@@ -7,10 +7,10 @@
   <title>Moonlight Museum · Main Lobby</title>
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-  <link rel="stylesheet" href="style.css?v=floor-photos">
+  <link rel="stylesheet" href="style.css?v=play-guide">
   <script defer src="flickr-cache.js"></script>
   <script defer src="flickr.js?v=wall-selection"></script>
-  <script defer src="game.js?v=floor-photos"></script>
+  <script defer src="game.js?v=play-guide"></script>
 </head>
 
 <body>
@@ -144,6 +144,41 @@
   <footer><kbd>←</kbd><kbd>→</kbd> Move <i></i><kbd>Space</kbd> Jump <i></i><kbd>E</kbd> Interact</footer>
   <div id="touch"><button class="plaque" data-dir="-1" aria-label="Walk left">←</button><button class="plaque"
       data-dir="1" aria-label="Walk right">→</button><button class="plaque" id="jump" aria-label="Jump">↑</button></div>
+  <template id="how-to-play">
+    <div class="play-guide">
+      <section>
+        <div><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></div>
+        <h3>Walk or pan</h3>
+        Tap the floor to walk or drag the Seoul skyline to pan.
+      </section>
+      <section>
+        <div><kbd>Space</kbd> or <kbd>W</kbd> or <kbd>↑</kbd></div>
+        <h3>Jump</h3>
+        On touchscreens, tap the up arrow.
+      </section>
+      <section>
+        <div><kbd>E</kbd></div>
+        <h3>Interact</h3>
+        Stand near the elevator, binoculars or a photo, or tap it directly.
+      </section>
+      <section>
+        <div><kbd>↑</kbd><kbd>↓</kbd> then <kbd>Enter</kbd></div>
+        <h3>Choose a frame</h3>
+        For stacked photos, select the top or bottom frame.
+      </section>
+      <section>
+        <div><kbd>←</kbd><kbd>→</kbd></div>
+        <h3>Browse photos</h3>
+        Open a photo to browse, or tap the photo button at the top right.
+      </section>
+      <section>
+        <div><kbd>Esc</kbd></div>
+        <h3>Close</h3>
+        You can also tap × to return to the museum.
+      </section>
+      <aside>On the Korea floor, the elevator is at the far left. Use the binoculars to see Seoul.</aside>
+    </div>
+  </template>
   <template id="about-me">
     <figure class="portrait bio">
       <img class="photo" src="assets/portrait.jpg" alt="Me in a red jacket on a snowy night">

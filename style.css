@@ -485,3 +485,28 @@ figure a{color:#ffdf95;font-weight:bold;text-underline-offset:4px}
   .photo-viewer .photo{max-height:66dvh}
 }
 .controls button:only-child{margin:auto}
+
+.photo-viewer #content:has(.play-guide){padding:56px 0;width:min(92vw,920px)}
+.play-guide{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:32px 24px;margin-top:32px;
+  font-weight:400;line-height:1.45;text-wrap:pretty;
+}
+.play-guide section{max-width:26ch;justify-self:center}
+.play-guide section div{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:14px;color:#ffdf95;
+}
+.play-guide kbd{
+  display:grid;place-items:center;min-width:2em;height:2em;padding:0 .6em;
+  font-size:18px;border:1px solid #ffda8e;border-radius:7px;
+  box-shadow:inset 0 2px #fff9dc,0 4px #b47840,0 6px 8px #0009;
+}
+.play-guide h3{margin:16px 0 4px;color:#ffdf95;font:bold 20px Georgia}
+.play-guide aside{grid-column:1/-1;border-top:1px solid #ffdf9559;padding-top:18px;color:#ffdf95}
+@media(max-width:800px){
+  .play-guide{grid-template-columns:repeat(2,1fr);font-size:15px}
+}
+@media(max-width:520px){
+  .play-guide{grid-template-columns:1fr;gap:24px}
+  .play-guide section{max-width:34ch}
+}

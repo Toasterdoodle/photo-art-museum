@@ -69,7 +69,7 @@ function picture(item) {
 function panel(title, body, index=-1) {
   clearMovement()
   const hasCaption = body.matches('figure')
-  dialog.classList.toggle('photo-viewer', hasCaption || body.matches('#gallery-list, #landscape-choices'))
+  dialog.classList.toggle('photo-viewer', hasCaption || body.matches('#gallery-list, #landscape-choices, .play-guide'))
   current = index
   content.replaceChildren(body)
   if (!hasCaption) content.prepend(element('h2',title))
@@ -171,7 +171,7 @@ function view(index) {
 }
 $('#about').onclick = () => panel('About Me', $('#about-me').content.firstElementChild.cloneNode(true))
 $('#gallery').onclick = gallery
-$('#help').onclick = () => panel('How to play',element('p','Walk with ← → or A and D, or tap the floor to move. Jump with Space, W, or ↑. Press E near the elevator or tap its doors to see the floor directory. The Korea elevator is at the far left. Tap the binoculars or press E beside them to see Seoul. Pan with A/D, ←/→, or drag the skyline. Press E in front of a photo, tap its frame, or use the photo button in the top right. At the stacked frames, choose the top or bottom photo with ↑/↓ and Enter. Use ←/→ to browse and Escape to close.'))
+$('#help').onclick = () => panel('How to play', $('#how-to-play').content.firstElementChild.cloneNode(true))
 $('#close').onclick = () => dialog.close()
 dialog.onclick = e => {
   if (e.target === dialog && (dialog.matches('.binoculars,.photo-viewer') || !dialog.matches(':hover'))) dialog.close()
