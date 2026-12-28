@@ -72,7 +72,7 @@ function picture(item) {
 function panel(title, body, index=-1) {
   clearMovement()
   const hasCaption = body.matches('figure')
-  dialog.classList.toggle('photo-viewer', hasCaption || body.matches('#gallery-list, #landscape-choices, .play-guide'))
+  dialog.classList.toggle('photo-viewer', hasCaption || body.matches('#gallery-list, .play-guide'))
   current = index
   content.replaceChildren(body)
   if (!hasCaption) content.prepend(element('h2',title))
@@ -123,7 +123,7 @@ function gallery() {
 function fitLandscape() {
   const image = dialog.querySelector('figure:not(.portrait) .photo')
   if (!image?.naturalWidth) return
-  const figure = image.parentElement
+  const figure = image.closest('figure')
   const ratio = image.naturalWidth / image.naturalHeight
   const height = dialog.clientHeight
   figure.style.zoom = ''
@@ -140,13 +140,38 @@ function fitLandscape() {
   figure.style.width = Math.min(maxWidth, height * .75 * ratio) + 'px'
   figure.style.zoom = (height - 2) / figure.offsetHeight
 }
-function view(index) {
+function revealWallPhoto(image) {
+  // Match the wall grid without carrying its portrait crop into the viewer.
+  const pixels = document.createElement('canvas')
+  pixels.width = 86
+  pixels.height = Math.max(1, Math.round(pixels.width * image.naturalHeight / image.naturalWidth))
+  const context = pixels.getContext('2d')
+  context.imageSmoothingQuality = 'high'
+  context.drawImage(image, 0, 0, pixels.width, pixels.height)
+  pixels.setAttribute('aria-hidden', 'true')
+  image.after(pixels)
+  const fade = pixels.animate([{opacity:1}, {opacity:0}], {
+    duration:640, delay:160, easing:'ease-in-out', fill:'both'
+  })
+  fade.onfinish = () => pixels.remove()
+}
+
+function view(index, fromWall = false) {
   const photos = visibleExhibits().flatMap(exhibit => exhibit.photos)
   if (!photos.length) return gallery()
   const i = (index+photos.length)%photos.length
   const item = photos[i]
   const figure = element('figure',''), image = picture(item)
+  if (dialog.open && $('#gallery-list')) figure.classList.add('from-gallery')
   image.onload = () => {
+    if (!dialog.open || !figure.isConnected) return
+    if (fromWall && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const wrap = element('div','')
+      wrap.className = 'wall-reveal'
+      image.replaceWith(wrap)
+      wrap.append(image)
+      revealWallPhoto(image)
+    }
     if (image.naturalHeight <= image.naturalWidth) return fitLandscape()
     figure.classList.add('portrait')
     new ResizeObserver(([entry]) => {
@@ -433,13 +458,12 @@ function mountPhotos() {
   const walls = koreaExhibit.selectWalls()
   for (let i = 0; i < 4; i++) {
     const item = walls[i] || {src:''}
-    const frame = item.src ? element('button','',()=>view(koreaExhibit.photos.indexOf(item))) : element('div','')
+    const frame = item.src ? element('button','',()=>view(koreaExhibit.photos.indexOf(item), true)) : element('div','')
     frame.className = 'mount'
     frame.classList.toggle('portrait', i >= 2)
     frame.dataset.number = String(i+1).padStart(2,'0')
     if (item.src) {
       const image = new Image()
-      image.dataset.original = item.src
       image.src = item.floorSrc || item.src
       image.alt = item.title
       frame.append(image)
@@ -450,39 +474,42 @@ function mountPhotos() {
   if (floorIndex === 1) updateTargets()
 }
 
-function chooseLandscape(frames) {
-  const choices = element('div','')
-  choices.id = 'landscape-choices'
-  frames.forEach((frame, i) => {
-    const image = frame.querySelector('img')
-    if (!image) return
-    const choice = element('button', '', () => frame.click())
-    choice.setAttribute('aria-label', (i ? 'Bottom photo' : 'Top photo') + ', ' + image.alt)
-    choice.append(picture({src: image.dataset.original, title: image.alt}), image.alt)
-    choices.append(choice)
-  })
-  choices.onkeydown = e => {
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      e.preventDefault()
-      const choice = (e.key === 'ArrowUp' ? choices.firstElementChild : choices.lastElementChild)
-      choice.focus()
-    }
+let selectedFrame = null
+function selectFrame(frame) {
+  if (selectedFrame === frame) return
+  selectedFrame?.removeAttribute('aria-current')
+  selectedFrame = frame
+  promptButton.classList.toggle('beside-frame', !!frame)
+  if (!frame) {
+    promptButton.style.removeProperty('top')
+    promptButton.setAttribute('aria-label', 'Choose photo')
+    return
   }
-  panel('Choose a photo', choices)
-  choices.firstElementChild.focus()
+  frame.setAttribute('aria-current', 'true')
+  promptButton.style.top = koreaWall.offsetTop + frame.offsetTop + frame.offsetHeight / 2 + 'px'
+  promptButton.setAttribute('aria-label', 'View ' + frame.querySelector('img').alt)
+}
+
+function interactWithStack(first) {
+  if (selectedFrame) return selectedFrame.click()
+  clearMovement()
+  selectFrame(first)
+}
+
+function bayCenter(bay) {
+  return koreaWall.offsetLeft + bay.offsetLeft + bay.offsetWidth / 2
 }
 
 function updateTargets() {
   const bay = $('.telescope')
-  const center = wall => koreaWall.offsetLeft + wall.offsetLeft + wall.offsetWidth / 2
-  koreaTargets = [{action: openBinoculars, center: center(bay), radius: 135, label: 'Binoculars'}]
+  koreaTargets = [{bay, action: openBinoculars, center: bayCenter(bay), radius: 135, label: 'Binoculars'}]
   for (const wall of photoBays) {
-    if (!wall.querySelector('button.mount')) continue
-    const frames = wall.querySelectorAll('.mount')
+    const frames = wall.querySelectorAll('button.mount')
+    if (!frames.length) continue
     const stacked = frames.length > 1
     koreaTargets.push({
-      action: stacked ? () => chooseLandscape(frames) : () => frames[0].click(),
-      center: center(wall), radius: wall.offsetWidth / 2,
+      action: stacked ? () => interactWithStack(frames[0]) : () => frames[0].click(),
+      bay: wall, center: bayCenter(wall), radius: wall.offsetWidth / 2,
       label: stacked ? 'Choose photo' : 'View photo'
     })
   }
@@ -546,7 +573,10 @@ function elevator() {
   floors.forEach((name,index)=>{
     const row = element('button','',()=>travel(index))
     row.disabled = index > 1
-    row.append(element('b',index+1),element('span',name),element('em',row.disabled ? 'Closed' : index === floorIndex ? 'You are here' : 'Visit'))
+    row.dataset.floor = index
+    row.append(element('b',index+1),element('span',name))
+    if (index === floorIndex) row.setAttribute('aria-current','location')
+    else row.append(element('em',row.disabled ? 'Closed' : 'Visit'))
     directory.prepend(row)
   })
   lift.classList.add('open')
@@ -563,11 +593,13 @@ dialog.onclose = () => {
 lift.onclick = elevator
 promptButton.onclick = () => nearby?.()
 function clearMovement() {
+  selectFrame(null)
   panKeys.clear()
   keys.clear()
   target = null
 }
 function jump() {
+  selectFrame(null)
   if (!elevation && !velocity) {
     velocity = 730
     chime(440)
@@ -585,7 +617,15 @@ window.addEventListener('keydown',e=>{
     if (current>=0 && ['ArrowLeft','ArrowRight'].includes(e.code)) view(current+(e.code==='ArrowLeft'?-1:1))
     return
   }
-  if (['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)) {
+  if (selectedFrame && ['ArrowUp','ArrowDown','KeyW','KeyS','Enter','Escape'].includes(e.code)) {
+    e.preventDefault()
+    if (e.repeat) return
+    if (e.code === 'Escape') return selectFrame(null)
+    if (e.code === 'Enter') return selectedFrame.click()
+    const frames = selectedFrame.parentElement.querySelectorAll('button.mount')
+    selectFrame(frames[e.code === 'ArrowUp' || e.code === 'KeyW' ? 0 : 1])
+  } else if (['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)) {
+    selectFrame(null)
     target = null
     keys.add(e.code)
   } else if (['Space','ArrowUp','KeyW'].includes(e.code)) {
@@ -601,6 +641,7 @@ window.addEventListener('keyup',e=>{
 for (const button of document.querySelectorAll('[data-dir]')) {
   const key = button.dataset.dir==='1'?'ArrowRight':'ArrowLeft'
   button.onpointerdown = e=>{
+    selectFrame(null)
     button.setPointerCapture(e.pointerId)
     target = null
     keys.add(key)
@@ -610,7 +651,9 @@ for (const button of document.querySelectorAll('[data-dir]')) {
 $('#jump').onpointerdown = jump
 const clamp = (value,min,max)=>Math.max(min,Math.min(max,value))
 world.onpointerdown = e=>{
-  if (e.target===world) target = clamp((e.clientX+camera)/scale,65,roomWidth-65)
+  if (e.target !== world) return
+  selectFrame(null)
+  target = clamp((e.clientX+camera)/scale,65,roomWidth-65)
 }
 function resize() {
   if (dialog.open) fitLandscape()
@@ -641,15 +684,28 @@ function update(dt) {
   const exhibit = floorIndex === 1 && koreaTargets.find(t => Math.abs(x-t.center) <= t.radius)
   const interaction = elevation ? null : Math.abs(x-liftX)<170 ? elevator : exhibit?.action
   if (interaction !== nearby) {
+    selectFrame(null)
     nearby = interaction
-    promptButton.textContent = 'E · ' + (exhibit?.label ?? 'Elevator')
-    promptButton.style.left = (exhibit?.center ?? liftX) + 'px'
+    world.querySelector('.in-range')?.classList.remove('in-range')
+    if (!nearby) return
+    const atLift = nearby === elevator
+    const display = atLift ? lift : exhibit.bay
+    display.classList.add('in-range')
+    promptButton.setAttribute('aria-label', atLift ? 'Open elevator' : exhibit.label)
+    promptButton.style.left = (atLift ? liftX : exhibit.center) + 'px'
     promptButton.classList.toggle('at-viewer', nearby === openBinoculars)
-    promptButton.classList.toggle('at-photo', !!nearby && nearby !== elevator && nearby !== openBinoculars)
+    promptButton.classList.toggle('at-photo', !atLift && nearby !== openBinoculars)
   }
 }
 function render() {
-  const focus = floorIndex === 1 ? x : clamp(width/2,x-innerWidth*.33/scale,x+innerWidth*.33/scale)
+  let focus = floorIndex === 1 ? x : clamp(width/2,x-innerWidth*.33/scale,x+innerWidth*.33/scale)
+  // Keep the entire bay and side arrow visible on narrow screens.
+  if (selectedFrame) {
+    const bay = selectedFrame.parentElement
+    const center = bayCenter(bay)
+    const margin = Math.max(0, (innerWidth / scale - bay.offsetWidth) / 2)
+    focus = clamp(x, center - margin, center + margin)
+  }
   camera = clamp(focus*scale-innerWidth/2,0,roomWidth*scale-innerWidth)
   if (floorIndex === 1) {
     // Offset 10% of camera travel in world pixels, anchored at Lotte World Tower.

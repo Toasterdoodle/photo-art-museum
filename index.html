@@ -7,10 +7,10 @@
   <title>Moonlight Museum · Main Lobby</title>
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-  <link rel="stylesheet" href="style.css?v=play-guide">
+  <link rel="stylesheet" href="style.css?v=large-elevator">
   <script defer src="flickr-cache.js"></script>
   <script defer src="flickr.js?v=wall-selection"></script>
-  <script defer src="game.js?v=play-guide"></script>
+  <script defer src="game.js?v=large-elevator"></script>
 </head>
 
 <body>
@@ -117,7 +117,7 @@
     <div id="player">
       <div id="sprite"></div>
     </div>
-    <button id="prompt" hidden>E · Elevator</button>
+    <button id="prompt" hidden></button>
   </main>
   <header>
     <div class="plaque brand">
@@ -141,7 +141,11 @@
       <button class="plaque" id="help" aria-label="How to play">?</button>
     </nav>
   </header>
-  <footer><kbd>←</kbd><kbd>→</kbd> Move <i></i><kbd>Space</kbd> Jump <i></i><kbd>E</kbd> Interact</footer>
+  <footer>
+    <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> Move <i></i>
+    <kbd>Space</kbd> or <kbd>W</kbd> Jump <i></i>
+    <kbd>E</kbd> Interact
+  </footer>
   <div id="touch"><button class="plaque" data-dir="-1" aria-label="Walk left">←</button><button class="plaque"
       data-dir="1" aria-label="Walk right">→</button><button class="plaque" id="jump" aria-label="Jump">↑</button></div>
   <template id="how-to-play">
@@ -162,9 +166,9 @@
         Stand near the elevator, binoculars or a photo, or tap it directly.
       </section>
       <section>
-        <div><kbd>↑</kbd><kbd>↓</kbd> then <kbd>Enter</kbd></div>
+        <div><kbd>↑</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>S</kbd></div>
         <h3>Choose a frame</h3>
-        For stacked photos, select the top or bottom frame.
+        Press E again or Enter to open the highlighted photo. Walk or jump to cancel.
       </section>
       <section>
         <div><kbd>←</kbd><kbd>→</kbd></div>
